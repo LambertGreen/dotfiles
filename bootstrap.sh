@@ -130,6 +130,14 @@ else
         osx)
             echo "🍎 macOS Basic Bootstrap - Essential tools"
             ./install-homebrew-osx.sh
+            # The installer can't change our PATH; put brew first so the next
+            # scripts find brew and prefer its python3 over the CLT 3.9 stub.
+            for brew_bin in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+                if [ -x "$brew_bin" ]; then
+                    eval "$("$brew_bin" shellenv)"
+                    break
+                fi
+            done
             ./install-python3-osx.sh
             ./install-stow-osx.sh
             ./install-just-osx.sh
