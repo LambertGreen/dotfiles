@@ -41,6 +41,7 @@ if [ ! -f ~/.dotfiles.env ]; then
 fi
 
 # Load configuration
+# shellcheck source=/dev/null
 source ~/.dotfiles.env
 log_verbose "Loaded configuration from ~/.dotfiles.env"
 
@@ -85,7 +86,12 @@ echo ""
 # Check each required tool
 ALL_TOOLS_PRESENT=true
 for tool in $REQUIRED_TOOLS; do
-    if command -v "$tool" >/dev/null 2>&1; then
+    if [ "$tool" = python3 ] && command -v python3 >/dev/null 2>&1 &&
+        ! python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)' 2>/dev/null; then
+        # dotfiles_pm needs >= 3.10; macOS CLT ships a 3.9 python3
+        echo "  ❌ python3: $(python3 --version 2>&1) at $(command -v python3), need >= 3.10"
+        ALL_TOOLS_PRESENT=false
+    elif command -v "$tool" >/dev/null 2>&1; then
         echo "  ✅ $tool: $(command -v "$tool")"
     else
         echo "  ❌ $tool: NOT FOUND"
