@@ -168,12 +168,12 @@ stow:
     @echo ""
     @echo "Next step:"
     @echo "  just sync-configs  # Sync configs that don't auto-update via stow"
+    @echo "  just onetimesetup"
 
 # Report-only: would `just stow` change anything? Exit 0 no, 1 yes (lists each change), 2 can't tell
 [group('1-🚀-Setup')]
 stow-check:
     @bash scripts/stow/check.sh
-    @echo "  just onetimesetup"
 
 # Sync configuration templates into live config files (apps that don't support separate config files)
 [group('1-🚀-Setup')]
@@ -634,7 +634,7 @@ doctor-check-taps:
         echo "$untrusted_taps" | while read tap; do
             echo "  • $tap"
         done
-        echo "  💡 Fix: brew trust <tap-name>"
+        echo "  💡 Fix: just doctor-fix-taps (or: brew trust <tap-name>)"
         echo ""
         issues=$((issues + 1))
     fi
@@ -645,6 +645,11 @@ doctor-check-taps:
         echo "---"
         echo "Found $issues issue(s). Run suggested fix commands above."
     fi
+
+# Trust every third-party tap the machine class's Brewfile declares (brew 6+; `just install` does this too)
+[group('5-👩‍⚕️-Doctor')]
+doctor-fix-taps:
+    @bash -c '. "$HOME/.dotfiles.env" && bash scripts/package-management/brew/trust-declared-taps.sh "machine-classes/$DOTFILES_MACHINE_CLASS/brew/Brewfile"'
 
 # Report packages installed on this machine but declared in no Brewfile
 [group('5-👩‍⚕️-Doctor')]

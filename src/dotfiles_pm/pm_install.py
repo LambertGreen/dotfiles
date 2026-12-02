@@ -107,6 +107,10 @@ def install_brew_packages(package_type: str = 'all') -> Dict[str, Any]:
 
     cmd_str = f"{env_prefix}brew bundle install --file={brewfile} --no-upgrade"
 
+    # brew 6+ skips untrusted taps, so trust the Brewfile's declared taps first.
+    trust_script = Path(__file__).resolve().parents[2] / 'scripts' / 'package-management' / 'brew' / 'trust-declared-taps.sh'
+    cmd_str = f"bash {shlex.quote(str(trust_script))} {shlex.quote(str(brewfile))} && {cmd_str}"
+
     # Configure SUDO_ASKPASS, exactly as the upgrade workstream does
     # (see BrewPM.upgrade_command / BrewCaskPM.upgrade_command).
     #
