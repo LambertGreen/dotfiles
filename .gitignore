@@ -63,13 +63,3 @@ clink_history*
 clink_errorlevel*
 clink.log
 .venv/
-
-# GnuPG keyring state: never in the repo. If ~/.gnupg ever gets folded into the
-# stow package again, gpg writes these here; ignore them so a `git add` can't
-# commit secret keys.
-configs/gnupg_osx/dot-gnupg/private-keys-v1.d/
-configs/gnupg_osx/dot-gnupg/openpgp-revocs.d/
-configs/gnupg_osx/dot-gnupg/pubring.kbx*
-configs/gnupg_osx/dot-gnupg/trustdb.gpg
-configs/gnupg_osx/dot-gnupg/random_seed
-configs/gnupg_osx/dot-gnupg/S.*
