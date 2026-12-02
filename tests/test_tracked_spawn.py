@@ -123,9 +123,13 @@ class TestNeverStarted:
         Path(status_file).write_text(json.dumps({'status': 'running', 'timestamp': 0}))
         assert ex.check_status(status_file)['status'] == 'running'
 
-    def test_sequential_upgrade_gives_up_on_a_child_that_never_starts(self, temp_home):
+    def test_sequential_upgrade_gives_up_on_a_child_that_never_starts(self, temp_home, monkeypatch):
         """The poller that hung: it must return a failure, not wait forever."""
         from src.dotfiles_pm import pm_upgrade
+        # Run as a local GUI session even when the suite itself runs over ssh
+        # (create_terminal_executor refuses Terminal.app over ssh).
+        monkeypatch.delenv('SSH_CONNECTION', raising=False)
+        monkeypatch.delenv('TMUX', raising=False)
         ex = DarwinTerminalExecutor()
         _, log_file, status_file = ex.create_tracked_command('true', 'mas-upgrade')
         Path(status_file).write_text(json.dumps(

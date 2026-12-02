@@ -44,8 +44,10 @@ def test_missing_path_helper_entries_are_warnings_naming_their_source(tmp_path):
 
 def test_missing_shell_injected_entry_is_still_an_error(tmp_path):
     # The class of drift dotfiles can fix, e.g. the 2026-09-01 aisuite leak.
-    d = _doctor(tmp_path, ['/Users/lambert.green/.aisuite/bin'])
-    assert [i['path'] for i in d.issues] == ['/Users/lambert.green/.aisuite/bin']
+    # A tmp path, so the test can't depend on what exists on this machine.
+    gone = str(tmp_path / 'home' / '.aisuite' / 'bin')
+    d = _doctor(tmp_path, [gone])
+    assert [i['path'] for i in d.issues] == [gone]
     assert d.warnings == []
 
 
