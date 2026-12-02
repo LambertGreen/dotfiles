@@ -56,7 +56,11 @@ brew "rustup"
 brew "helix"
 brew "neovim"
 brew "tree-sitter"
-brew "pkryger/emacsmacport-exp/emacs-mac-exp@31", args: ["HEAD", "with-optimization-flags", "with-arc", "with-modern-icon"]
+# Fresh install fails at HEAD: the tap's multi-tty patch (tap 889c16e) rejects
+# src/frame.c. Build a known-good commit instead (the work Mac's, 2026-12):
+#   HOMEBREW_EMACS_MAC_31_REVISION=3547928 brew install --HEAD <this formula> <args>
+# then move back to HEAD later with `just upgrade-emacs-mac-exp`.
+brew "pkryger/emacsmacport-exp/emacs-mac-exp@31", args:["HEAD", "with-optimization-flags", "with-arc", "with-modern-icon"]
 brew "neovim-qt"   # homebrew/core (Qt6, bottled); replaced the equalsraf tap's 2022 Qt5 build
 
 # Git & Version Control
@@ -81,7 +85,7 @@ brew "herdr"
 brew "ripgrep"
 brew "sd"
 brew "stow"
-brew "tldr"
+brew "tlrc"         # tldr client; the "tldr" formula is gone
 brew "tmux"
 brew "trash", link: true
 brew "tree"
@@ -148,7 +152,6 @@ brew "glib"
 brew "gnutls"
 brew "glslang"
 brew "guile"
-brew "icu4c@76"
 brew "libgccjit"
 brew "libiconv"
 brew "libslirp"
@@ -265,11 +268,6 @@ cask "whatsapp"
 cask "claude"
 cask "claude-code"
 cask "docker-desktop"
-cask "jd-gui"
-# Java 8 for jd-gui: its launcher asks java_home for exactly 1.8. Native
-# arm64 (openjdk@8 has no arm64 bottle; temurin@8 is x64 only). Replaced
-# the legacy Oracle JRE 8 plugin on 2026-11-09.
-cask "zulu@8"
 cask "mongodb-compass"
 cask "odbc-manager"
 cask "pgadmin4"
@@ -295,7 +293,6 @@ cask "steamcmd"
 # GUI Applications - Utilities
 cask "basictex"
 cask "google-drive"
-cask "kindle"
 cask "knockknock"    # persistent-login/startup-item auditor
 cask "lulu"          # outbound firewall
 cask "mos"
