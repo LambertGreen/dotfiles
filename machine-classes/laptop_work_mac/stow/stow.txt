@@ -51,7 +51,7 @@ git_work
 git_osx
 shell_osx
 hammerspoon
-karabiner
+# karabiner retired 2026-12-02 (never installed here: MDM). Caps->Ctrl is onetimesetup_osx, remaps in Hammerspoon
 finicky_work
 gnupg_osx
 Xresources_osx

@@ -237,7 +237,7 @@ cask "vanilla"
 cask "aerospace"
 cask "amethyst"
 cask "hammerspoon"
-cask "karabiner-elements"
+# karabiner-elements retired 2026-12-02: same stack as the work Mac (OS modifier mapping + Hammerspoon)
 
 # GUI Applications - Browsers
 #

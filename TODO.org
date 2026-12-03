@@ -319,6 +319,10 @@ progress.
 **** Constraint
 This is the single blocker to running =/dotfiles-maintenance= truly unattended on
 a Mac. The work machine has no equivalent (no karabiner cask).
+**** Update 2026-12-02
+=karabiner-elements= is retired from laptop_personal_mac (Caps->Ctrl is now the OS
+modifier mapping in onetimesetup_osx; remaps live in Hammerspoon). Re-check whether
+any remaining cask still needs root before closing this item.
 
 *** TODO Decide whether the =dot-zshrc= injection zone should be tracked :design:
 **** Context
