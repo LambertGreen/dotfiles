@@ -130,11 +130,13 @@ fi
 - Purpose: Show hidden files in Finder
 - Command: `defaults write com.apple.finder AppleShowAllFiles TRUE`
 
-#### 6. Disable Scroll Inversion
-**Source**: `deprecated/setup_osx/setup.sh`
+#### 6. Natural Scrolling (trackpad), Windows-style wheel via Mos
+**Source**: `deprecated/setup_osx/setup.sh` (originally disabled natural scrolling; reversed 2026-12-02)
 - Function: `lgreen_onetimesetup_macos_scroll()`
-- Purpose: Disable "natural" scrolling
-- Command: `defaults write NSGlobalDomain com.apple.swipescrolldirection -bool false`
+- Purpose: Natural scrolling on (macOS default); idempotent, skips the write if already on
+- Command: `defaults write NSGlobalDomain com.apple.swipescrolldirection -bool true`
+- Mouse wheel: Mos (Brewfile cask) reverses only the wheel; its defaults (reverse + smooth) are used as-is
+- Manual once per Mac: open Mos, grant Accessibility, enable Launch at login
 
 ### Linux-Specific Tasks (`onetimesetup_linux`)
 
@@ -397,9 +399,9 @@ lgreen_onetimesetup_macos_finder() {
 lgreen_onetimesetup_macos_scroll() {
     lgreen_onetimesetup_log "==> macOS Scroll Direction"
 
-    defaults write NSGlobalDomain com.apple.swipescrolldirection -bool false
+    defaults write NSGlobalDomain com.apple.swipescrolldirection -bool true
 
-    lgreen_onetimesetup_log "  ✓ Natural scrolling disabled"
+    lgreen_onetimesetup_log "  ✓ Natural scrolling enabled"
     lgreen_onetimesetup_record_task "macos_scroll"
 }
 

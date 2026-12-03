@@ -68,16 +68,27 @@ lgreen_onetimesetup_macos_finder() {
     lgreen_onetimesetup_record_task "macos_finder"
 }
 
+# Natural scrolling ON (the macOS default). It is one setting shared by trackpad
+# and mouse; Mos (Brewfile cask) reverses only the mouse wheel to Windows-style.
+# The touch screen follows the finger regardless of this setting.
 lgreen_onetimesetup_macos_scroll() {
-    _onetimesetup_log "==> macOS Scroll Direction"
+    _onetimesetup_log "==> macOS Scroll Direction (natural)"
 
-    if _onetimesetup_is_dryrun; then
-        _onetimesetup_log "  DRYRUN: Would run: defaults write NSGlobalDomain com.apple.swipescrolldirection -bool false"
+    local current
+    current=$(defaults read NSGlobalDomain com.apple.swipescrolldirection 2>/dev/null)
+    if [ "$current" = "1" ]; then
+        _onetimesetup_log "  ✓ Already natural"
+    elif _onetimesetup_is_dryrun; then
+        _onetimesetup_log "  DRYRUN: Would run: defaults write NSGlobalDomain com.apple.swipescrolldirection -bool true"
     else
-        defaults write NSGlobalDomain com.apple.swipescrolldirection -bool false
+        defaults write NSGlobalDomain com.apple.swipescrolldirection -bool true
+        _onetimesetup_log "  ✓ Natural scrolling enabled (log out and back in if the trackpad hasn't flipped)"
     fi
 
-    _onetimesetup_log "  ✓ Natural scrolling disabled"
+    # Manual, once per Mac: Mos has no stable CLI config; its defaults
+    # (reverse wheel + smooth) are what we want.
+    _onetimesetup_log "  Manual: open Mos, grant Accessibility, enable Launch at login"
+
     lgreen_onetimesetup_record_task "macos_scroll"
 }
 
