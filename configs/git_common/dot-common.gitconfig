@@ -43,3 +43,9 @@
 # Work dev folder
 [includeIf "gitdir:**/dev/work*/**"]
     path = ~/.work.gitconfig
+
+# Lambert's own GitHub repos over ssh, never https: an https URL (e.g. a submodule's .gitmodules) would
+# otherwise prompt for a password. github.com-personal is the ssh alias from ssh_common. Unconditional on
+# purpose: includeIf gitdir does not apply while a fresh clone/submodule is being created.
+[url "git@github.com-personal:LambertGreen/"]
+    insteadOf = https://github.com/LambertGreen/
