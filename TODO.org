@@ -384,6 +384,10 @@ Finicky's config is a single sandboxed script with no =import=/=require=, so the
 =[include]= trick that keeps =git_common= DRY is unavailable. The shared
 =handlers= list is therefore copied into both variant packages, with a warning
 comment in each pointing at the other. Accepted knowingly (=fa1c6b4=).
+**** Why not one runtime-switched file (Lambert, 2026-12-02)
+Finicky 4 exposes only the hostname (=finicky.getSystemInfo()=) to tell machines
+apart: no env, no file reads. A single file would have to name the work Mac's
+hostname in this public repo. Duplication is the accepted price for not exposing it.
 **** Revisit when
 The handler list grows beyond a few rules, or the two copies drift. Possible
 escapes: generate both files from one source at stow time, or add a =just=

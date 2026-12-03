@@ -253,6 +253,51 @@ lgreen_onetimesetup_macos_capslock_control() {
     lgreen_onetimesetup_record_task "macos_capslock_control"
 }
 
+# Finicky as the default browser, so every link opened from another app goes
+# through ~/.finicky.js (lanes: Chrome = work, Chrome Beta = personal).
+# Scriptable: `duti -s` for the http/https schemes and public.html.
+# Manual: setting http makes macOS show a "keep <current> / use Finicky"
+# dialog that only a human can answer. duti returns before the click, so this
+# task records itself only once LaunchServices reports Finicky for https; until
+# then a rerun retries.
+_ONETIMESETUP_FINICKY_ID=se.johnste.finicky
+
+lgreen_onetimesetup_macos_default_browser() {
+    _onetimesetup_log "==> macOS Default Browser (Finicky)"
+
+    if ! open -Ra Finicky 2>/dev/null; then
+        _onetimesetup_log "  ⚠ Finicky.app not installed; skipping (brew cask finicky)"
+        return 0
+    fi
+    if ! command -v duti >/dev/null 2>&1; then
+        _onetimesetup_log "  ⚠ duti not installed; skipping (brew duti)"
+        return 0
+    fi
+
+    if [ "$(duti -d https 2>/dev/null)" = "$_ONETIMESETUP_FINICKY_ID" ]; then
+        _onetimesetup_log "  ✓ Finicky already handles https"
+        lgreen_onetimesetup_record_task "macos_default_browser"
+        return 0
+    fi
+
+    if _onetimesetup_is_dryrun; then
+        _onetimesetup_log "  DRYRUN: Would run: duti -s $_ONETIMESETUP_FINICKY_ID http|https and public.html all"
+        _onetimesetup_log "  DRYRUN: macOS would then ask to confirm the default-browser change"
+        return 0
+    fi
+
+    duti -s "$_ONETIMESETUP_FINICKY_ID" http
+    duti -s "$_ONETIMESETUP_FINICKY_ID" https
+    duti -s "$_ONETIMESETUP_FINICKY_ID" public.html all
+
+    if [ "$(duti -d https 2>/dev/null)" = "$_ONETIMESETUP_FINICKY_ID" ]; then
+        _onetimesetup_log "  ✓ Finicky is the default browser"
+        lgreen_onetimesetup_record_task "macos_default_browser"
+    else
+        _onetimesetup_log "  ⚠ MANUAL: click 'Use \"Finicky\"' in the macOS dialog, then rerun to record"
+    fi
+}
+
 lgreen_onetimesetup_macos_tcc_reset() {
     _onetimesetup_log "==> macOS TCC Database Reset (Accessibility)"
     _onetimesetup_log ""
@@ -286,6 +331,7 @@ lgreen_onetimesetup_run_platform() {
     lgreen_onetimesetup_macos_minimap_font
     lgreen_onetimesetup_macos_screenshot_location
     lgreen_onetimesetup_macos_capslock_control
+    lgreen_onetimesetup_macos_default_browser
 
     # Note: TCC reset available as lgreen_onetimesetup_macos_tcc_reset
     # but not run automatically due to destructive nature
