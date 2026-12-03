@@ -83,6 +83,9 @@ Browse the directory for concrete examples and native package lists:
 - GUI apps available in GUI_APPS categories
 - Emacs via homebrew tap (emacs-plus@31)
 - Platform-specific configs: git_osx, shell_osx, gnupg_osx
+- Manual steps after =just install= (once per Mac; not scripted on purpose):
+  - Mos: open it, grant Accessibility, enable Launch at login. Its defaults (reverse wheel + smooth) give a
+    Windows-style mouse wheel while the trackpad keeps macOS's natural default. See =ONETIMESETUP_PLAN.md= §6.
 
 ** Linux (Arch/Ubuntu)
 - Arch: pacman (core) + AUR via yay helper
