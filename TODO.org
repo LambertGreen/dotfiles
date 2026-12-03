@@ -20,7 +20,22 @@
 #             ai/retros/dotfiles-maintenance/.
 
 * TODOs
-** Open [0/24]
+** Open [0/25]
+
+*** TODO Automate Screenshot target = Clipboard (macOS onetimesetup)     :design:
+**** Context
+Second setting in the "automate machine setup vs do it by hand" series (first:
+Caps Lock -> Control, =lgreen_onetimesetup_macos_capslock_control=, 2026-12-02).
+On greenbook the screenshot target is not Clipboard after setup. Lambert: run it
+as its own mission (D6, 2026-12-02) so each setting gets its own evidence.
+**** Leads
+- Likely =defaults write com.apple.screencapture target clipboard=; verify by
+  diffing =defaults export com.apple.screencapture= around a manual toggle
+  (Screenshot app Options menu) on the current macOS before writing the step.
+- Interacts with the existing =lgreen_onetimesetup_macos_screenshot_location=
+  (=location= = =~/Pictures/Screenshots=): decide whether both keys coexist.
+- Lesson from the Caps step: a System Settings / UI panel may show live state
+  that only reloads at login (or app relaunch); check after the right restart.
 
 *** TODO Cask upgrade output is blind under =tee= (looks hung)           :design:
 **** Context
