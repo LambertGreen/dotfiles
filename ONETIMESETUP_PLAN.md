@@ -130,11 +130,12 @@ fi
 - Purpose: Show hidden files in Finder
 - Command: `defaults write com.apple.finder AppleShowAllFiles TRUE`
 
-#### 6. Disable Scroll Inversion
-**Source**: `deprecated/setup_osx/setup.sh`
-- Function: `lgreen_onetimesetup_macos_scroll()`
-- Purpose: Disable "natural" scrolling
-- Command: `defaults write NSGlobalDomain com.apple.swipescrolldirection -bool false`
+#### 6. Scrolling: no task (removed 2026-12-02)
+- Trackpad: natural, the macOS default, so there is nothing to set. The old task forced natural OFF
+  (`swipescrolldirection -bool false`), which fought Mos; it was removed.
+- Mouse wheel: Mos (Brewfile cask) reverses only the wheel; its defaults (reverse + smooth) are used as-is.
+- Manual once per Mac: open Mos, grant Accessibility, enable Launch at login.
+- A Mac set up by the old task keeps the stale `false`: flip "Natural scrolling" on once in System Settings.
 
 ### Linux-Specific Tasks (`onetimesetup_linux`)
 
@@ -394,15 +395,6 @@ lgreen_onetimesetup_macos_finder() {
     lgreen_onetimesetup_record_task "macos_finder"
 }
 
-lgreen_onetimesetup_macos_scroll() {
-    lgreen_onetimesetup_log "==> macOS Scroll Direction"
-
-    defaults write NSGlobalDomain com.apple.swipescrolldirection -bool false
-
-    lgreen_onetimesetup_log "  ✓ Natural scrolling disabled"
-    lgreen_onetimesetup_record_task "macos_scroll"
-}
-
 lgreen_onetimesetup_run_platform() {
     lgreen_onetimesetup_log ""
     lgreen_onetimesetup_log "Running macOS-specific tasks..."
@@ -410,7 +402,6 @@ lgreen_onetimesetup_run_platform() {
 
     lgreen_onetimesetup_macos_ssh_keychain
     lgreen_onetimesetup_macos_finder
-    lgreen_onetimesetup_macos_scroll
 }
 ```
 

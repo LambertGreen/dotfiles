@@ -101,9 +101,27 @@ lgreen_export_ripgrep_config_path() {
     export COLORTERM=truecolor
 }
 
+# * PATH order (macOS)
+# zsh reads .zshenv, then /etc/zprofile, then this file. On macOS /etc/zprofile
+# runs path_helper, which puts /etc/paths(.d) first and everything .zshenv added
+# (Homebrew, ~/.local/bin, npm, pipx, gem) after /usr/bin. So login shells got
+# /usr/bin/git and /usr/bin/python3. Re-apply the PATH setup here, then drop
+# duplicates keeping the first entry. Non-login shells skip /etc/zprofile, so
+# .zshenv alone is right for them.
+lgreen_restore_path_order() {
+    [ "$(uname_cached)" = "Darwin" ] || return 0
+    [ -f ~/.env_osx ] && source ~/.env_osx
+    if command -v lgreen_setup_user_paths >/dev/null 2>&1; then
+        lgreen_setup_user_paths
+    fi
+    typeset -gU path
+}
+
 # * == MAIN ==
 # Note: Platform environments (.env_linux, .env_osx) are sourced from .zshenv
-# so PATH is available to all shells. Here we only do login-specific setup.
+# so PATH is available to all shells. Here we only do login-specific setup,
+# plus re-applying PATH order after macOS path_helper.
+lgreen_restore_path_order
 
 # TODO: DEPRECATED: We should not be setting up compiler stuff like this here
 # Instead setup the compiler for projects in .envrc files.

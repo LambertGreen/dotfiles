@@ -999,11 +999,17 @@ def create_terminal_executor(force_system: bool = False) -> TerminalExecutor:
 
     platform = detect_platform()
 
-    # TODO: over ssh with no GUI terminal (SSH_CONNECTION set, no TMUX) the
-    # Darwin executor still spawns Terminal.app via osascript: nothing opens,
-    # status stays "spawned", no log. Run inline or fail loudly instead.
+    # Over ssh with no tmux, the Darwin executor's osascript asks Terminal.app
+    # to open a window on a GUI session ssh can't reach: nothing opens, status
+    # stays "spawned", no log, and the caller waits forever. Fail loudly.
     # Seen setting up a fresh Mac remotely (`just install` over ssh, 2026-12).
-    # The tmux route over ssh also hung the same way; worth checking too.
+    # TODO: the tmux route over ssh also hung the same way; not yet diagnosed.
+    # (Reaching here means no tmux, or force_system: Terminal.app either way.)
+    if platform == 'darwin' and os.environ.get('SSH_CONNECTION'):
+        raise RuntimeError(
+            "Over ssh without tmux, dotfiles_pm can't open a Terminal.app window on macOS. "
+            "Run this from a terminal on the Mac itself."
+        )
 
     executors = {
         'darwin': DarwinTerminalExecutor,
