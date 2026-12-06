@@ -219,7 +219,7 @@ brew "pyright"   # fallback only — eglot resolves project-local first (init-pr
 brew "jq"
 
 # GUI Applications - Productivity
-cask "alfred@4"
+cask "alfred"
 cask "appcleaner"
 cask "caffeine"
 cask "contexts"
