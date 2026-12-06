@@ -253,6 +253,45 @@ lgreen_onetimesetup_macos_capslock_control() {
     lgreen_onetimesetup_record_task "macos_capslock_control"
 }
 
+# Spotlight "Show Spotlight search" moves off Cmd-Space (Alfred owns it on every
+# Mac) to the hyper chord Ctrl-Opt-Shift-Cmd-Space. Nobody types that chord:
+# Hammerspoon's RightCmdLayer sends it on Right-Cmd+Space. Opt-Space was rejected:
+# it shadows Emacs's M-SPC leader. Symbolic hotkey 64 = Show Spotlight search
+# (65, the Finder search window, stays Cmd-Opt-Space). Parameters are
+# (char, keycode, modifier mask): 32 = space, 49 = Space keycode,
+# 1966080 = Ctrl 262144 + Opt 524288 + Shift 131072 + Cmd 1048576.
+# activateSettings -u applies it without a logout (verified on macOS 27.2.1).
+_ONETIMESETUP_SPOTLIGHT_PARAMS='[32,49,1966080]'
+
+lgreen_onetimesetup_macos_spotlight_hotkey() {
+    _onetimesetup_log "==> macOS Spotlight shortcut -> Ctrl-Opt-Shift-Cmd-Space (Hyper+Space)"
+
+    local plist="$HOME/Library/Preferences/com.apple.symbolichotkeys.plist"
+    local enabled params
+    enabled=$(plutil -extract AppleSymbolicHotKeys.64.enabled raw -o - "$plist" 2>/dev/null)
+    params=$(plutil -extract AppleSymbolicHotKeys.64.value.parameters json -o - "$plist" 2>/dev/null)
+
+    if [ "$enabled" = "true" ] && [ "$params" = "$_ONETIMESETUP_SPOTLIGHT_PARAMS" ]; then
+        _onetimesetup_log "  ✓ Already set (hotkey 64 = $params)"
+        lgreen_onetimesetup_record_task "macos_spotlight_hotkey"
+        return 0
+    fi
+
+    if _onetimesetup_is_dryrun; then
+        _onetimesetup_log "  DRYRUN: Would set symbolic hotkey 64 from ${params:-<default Cmd-Space>} to $_ONETIMESETUP_SPOTLIGHT_PARAMS"
+        _onetimesetup_log "  DRYRUN: Would run: activateSettings -u"
+        lgreen_onetimesetup_record_task "macos_spotlight_hotkey"
+        return 0
+    fi
+
+    defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 64 \
+        '<dict><key>enabled</key><true/><key>value</key><dict><key>parameters</key><array><integer>32</integer><integer>49</integer><integer>1966080</integer></array><key>type</key><string>standard</string></dict></dict>'
+    /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
+    _onetimesetup_log "  ✓ Spotlight is on Ctrl-Opt-Shift-Cmd-Space (was ${params:-default Cmd-Space}); Right-Cmd+Space sends it via Hammerspoon"
+
+    lgreen_onetimesetup_record_task "macos_spotlight_hotkey"
+}
+
 # Finicky as the default browser, so every link opened from another app goes
 # through ~/.finicky.js (lanes: Chrome = work, Chrome Beta = personal).
 # Scriptable: `duti -s` for the http/https schemes and public.html.
@@ -331,6 +370,7 @@ lgreen_onetimesetup_run_platform() {
     lgreen_onetimesetup_macos_minimap_font
     lgreen_onetimesetup_macos_screenshot_location
     lgreen_onetimesetup_macos_capslock_control
+    lgreen_onetimesetup_macos_spotlight_hotkey
     lgreen_onetimesetup_macos_default_browser
 
     # Note: TCC reset available as lgreen_onetimesetup_macos_tcc_reset
