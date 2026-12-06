@@ -1,4 +1,4 @@
-#!/usr/bin/env sh
+#!/usr/bin/env bash
 # Onetime setup tasks - Common across all platforms
 #
 # Usage:
@@ -164,6 +164,42 @@ lgreen_onetimesetup_gpg_trust() {
 
     _onetimesetup_log "  ✓ GPG trust configured"
     lgreen_onetimesetup_record_task "gpg_trust"
+}
+
+lgreen_onetimesetup_emacs_treesit_grammars() {
+    _onetimesetup_log "==> Emacs Tree-sitter Grammars"
+
+    # Grammars are compiled from git sources: needs emacs, git and a C compiler.
+    # Without them Emacs would clone + compile synchronously (with a prompt)
+    # the first time each language's file is visited.
+    local tool
+    for tool in emacs git cc; do
+        if ! command -v "$tool" >/dev/null 2>&1; then
+            _onetimesetup_log "  ⚠ $tool not installed, skipping"
+            return 0
+        fi
+    done
+    if [ ! -f "$HOME/.emacs.d/init.el" ]; then
+        _onetimesetup_log "  ⚠ ~/.emacs.d/init.el not found (stow emacs first), skipping"
+        return 0
+    fi
+
+    if _onetimesetup_is_dryrun; then
+        _onetimesetup_log "  DRYRUN: Would run lgreen/treesit-install-grammars in batch Emacs"
+        lgreen_onetimesetup_record_task "emacs_treesit_grammars"
+        return 0
+    fi
+
+    _onetimesetup_log "  Installing grammars for treesit-enabled-modes (batch Emacs)..."
+    if emacs --batch \
+        -l "$HOME/.emacs.d/early-init.el" -l "$HOME/.emacs.d/init.el" \
+        --eval '(progn (elpaca-wait) (lgreen/treesit-install-grammars))' \
+        >>"$ONETIMESETUP_LOG" 2>&1; then
+        _onetimesetup_log "  ✓ Tree-sitter grammars installed"
+        lgreen_onetimesetup_record_task "emacs_treesit_grammars"
+    else
+        _onetimesetup_log "  ✗ Grammar install failed (see $ONETIMESETUP_LOG)"
+    fi
 }
 
 lgreen_onetimesetup_windsurf_apt_repo() {
@@ -370,6 +406,7 @@ lgreen_onetimesetup_run_all() {
     # Run common tasks
     lgreen_onetimesetup_wezterm_completions
     lgreen_onetimesetup_gpg_trust
+    lgreen_onetimesetup_emacs_treesit_grammars
     lgreen_onetimesetup_windsurf_apt_repo
     lgreen_onetimesetup_git_remotes
 
