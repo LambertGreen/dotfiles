@@ -137,6 +137,24 @@ fi
 - Manual once per Mac: open Mos, grant Accessibility, enable Launch at login.
 - A Mac set up by the old task keeps the stale `false`: flip "Natural scrolling" on once in System Settings.
 
+#### 6a. macOS settings: automate vs manual (verdict table)
+Epic new-machine-setup: every setting a Mac needs gets a verdict. Goal: a fresh-Mac run needs no clicks
+beyond the rows marked manual. Keys verified on macOS 27.2.1 (greenbook, M5, 2026-12).
+
+| Setting | Key(s) | Verdict | Step / note | Mac classes |
+|---|---|---|---|---|
+| Show hidden files in Finder | `com.apple.finder AppleShowAllFiles` | automate | `macos_finder` | every |
+| Terminal.app closes on clean exit | `com.apple.Terminal` profile `shellExitAction` | automate | `macos_terminal` | every |
+| Screenshot target = Clipboard; recordings save to `~/Pictures/Screenshots` | `com.apple.screencapture target`, `target-screenshot` = `clipboard`; `location`, `location-screenrecording` | automate | `macos_screenshot` (replaces `macos_screenshot_location`, 2026-12-05) | every |
+| Caps Lock → Control (built-in keyboard) | `-currentHost -g com.apple.keyboard.modifiermapping.<vid>-<pid>-0` | automate | `macos_capslock_control` | every (laptops) |
+| Spotlight off ⌘Space (Alfred owns it) | `com.apple.symbolichotkeys` 64 | automate | `macos_spotlight_hotkey` | every |
+| Default browser = Finicky | LaunchServices via `duti` | automate + 1 macOS confirm click | `macos_default_browser` | every |
+| Scrolling (trackpad natural, wheel reversed) | — | stock + manual once | Mos: Accessibility + Launch at login by hand (§6) | every |
+| Alfred prefs bundle | `alfred-settings` submodule, stowed to `~/Library/Application Support/Alfred` | automate (stow) | per-Mac hotkey under `preferences/local/<hash>/`; `.gitignore` keeps licence + runtime files out | personal (`stow.txt`) |
+| Alfred Powerpack licence | `powerpack*.dat` | manual on purpose | a secret: enter from the licence email; never committed | personal |
+| Dock: autohide, magnification, sizes, app list | `com.apple.dock autohide`, `magnification`, `largesize`, `tilesize`, `persistent-apps` | manual on purpose | Lambert 2026-12-05: set by hand, not part of setup | — |
+| Tap to click, Dark/Auto appearance, double-click title bar, tiled-window margins | `AppleMultitouchTrackpad Clicking`, `-g AppleInterfaceStyle*`, `-g AppleMiniaturizeOnDoubleClick`, `WindowManager EnableTiledWindowMargins` | no step | non-stock values seen on greenbook, but not a deliberate setup choice (Lambert 2026-12-05) | — |
+
 ### Linux-Specific Tasks (`onetimesetup_linux`)
 
 #### 7. Nerd Font Installation

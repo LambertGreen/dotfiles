@@ -133,31 +133,49 @@ lgreen_onetimesetup_macos_terminal() {
     lgreen_onetimesetup_record_task "macos_terminal"
 }
 
-lgreen_onetimesetup_macos_screenshot_location() {
-    _onetimesetup_log "==> macOS Screenshot Save Location"
+# Screenshots go to the clipboard; screen recordings (which can't) save to
+# ~/Pictures/Screenshots. The keys are what the Screenshot app (Cmd-Shift-5 ->
+# Options) writes on macOS 27.2.1 after picking Clipboard by hand: split per-mode
+# keys target-screenshot / target-screenrecording / location-screenrecording,
+# plus the legacy target. That pick also dropped the legacy `location` key, so
+# the check reads only the per-mode keys; `location` is still written for older
+# macOS, which reads only target + location. target-screenrecording is left at
+# its default (file).
+_ONETIMESETUP_SCREENSHOT_DIR="$HOME/Pictures/Screenshots"
 
-    local target="$HOME/Pictures/Screenshots"
-    local current
-    current=$(defaults read com.apple.screencapture location 2>/dev/null || echo "")
+lgreen_onetimesetup_macos_screenshot() {
+    _onetimesetup_log "==> macOS Screenshot target = Clipboard (recordings -> ~/Pictures/Screenshots)"
 
-    if [ "$current" = "$target" ]; then
-        _onetimesetup_log "  ✓ Already set to $target"
-        lgreen_onetimesetup_record_task "macos_screenshot_location"
+    local dir="$_ONETIMESETUP_SCREENSHOT_DIR"
+    local target target_shot rec_loc
+    target=$(defaults read com.apple.screencapture target 2>/dev/null)
+    target_shot=$(defaults read com.apple.screencapture target-screenshot 2>/dev/null)
+    rec_loc=$(defaults read com.apple.screencapture location-screenrecording 2>/dev/null)
+
+    if [ "$target" = "clipboard" ] && [ "$target_shot" = "clipboard" ] && [ "$rec_loc" = "$dir" ]; then
+        _onetimesetup_log "  ✓ Already set (screenshots -> clipboard, recordings -> $dir)"
+        lgreen_onetimesetup_record_task "macos_screenshot"
         return 0
     fi
 
     if _onetimesetup_is_dryrun; then
-        _onetimesetup_log "  DRYRUN: Would create $target"
-        _onetimesetup_log "  DRYRUN: Would run: defaults write com.apple.screencapture location $target"
+        _onetimesetup_log "  DRYRUN: Would create $dir"
+        _onetimesetup_log "  DRYRUN: Would set com.apple.screencapture target, target-screenshot = clipboard (were: ${target:-unset}, ${target_shot:-unset})"
+        _onetimesetup_log "  DRYRUN: Would set com.apple.screencapture location, location-screenrecording = $dir"
         _onetimesetup_log "  DRYRUN: Would run: killall SystemUIServer"
-    else
-        mkdir -p "$target"
-        defaults write com.apple.screencapture location "$target"
-        killall SystemUIServer 2>/dev/null || true
+        lgreen_onetimesetup_record_task "macos_screenshot"
+        return 0
     fi
 
-    _onetimesetup_log "  ✓ Screenshots will now save to $target"
-    lgreen_onetimesetup_record_task "macos_screenshot_location"
+    mkdir -p "$dir"
+    defaults write com.apple.screencapture target clipboard
+    defaults write com.apple.screencapture target-screenshot clipboard
+    defaults write com.apple.screencapture location "$dir"
+    defaults write com.apple.screencapture location-screenrecording "$dir"
+    killall SystemUIServer 2>/dev/null || true
+
+    _onetimesetup_log "  ✓ Screenshots -> clipboard; recordings -> $dir"
+    lgreen_onetimesetup_record_task "macos_screenshot"
 }
 
 # Caps Lock -> Control on the built-in keyboard, exactly as System Settings ->
@@ -368,7 +386,7 @@ lgreen_onetimesetup_run_platform() {
     lgreen_onetimesetup_macos_finder
     lgreen_onetimesetup_macos_terminal
     lgreen_onetimesetup_macos_minimap_font
-    lgreen_onetimesetup_macos_screenshot_location
+    lgreen_onetimesetup_macos_screenshot
     lgreen_onetimesetup_macos_capslock_control
     lgreen_onetimesetup_macos_spotlight_hotkey
     lgreen_onetimesetup_macos_default_browser
