@@ -33,6 +33,7 @@ git_my
 git_osx
 shell_osx
 hammerspoon
+bettercmdtab_osx
 # karabiner retired 2026-12-02: Caps->Ctrl is the OS modifier mapping (onetimesetup_osx), remaps live in Hammerspoon
 raycast_osx
 finicky_my

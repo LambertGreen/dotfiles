@@ -1,0 +1,19 @@
+{
+  "$schema" : "schema.json",
+  "appExceptions" : [
+    {
+      "bundleID" : "com.apple.finder",
+      "hide" : "whenNoWindows",
+      "ignore" : "never"
+    }
+  ],
+  "homeRowLetterHints" : false,
+  "layoutMode" : "list",
+  "nextScopedShortcutID" : 0,
+  "panelScalePercent" : 80,
+  "scopedShortcutList" : [
+
+  ],
+  "stayOpenOnRelease" : true,
+  "vimNavigationEnabled" : true
+}
