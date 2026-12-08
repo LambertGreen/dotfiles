@@ -20,7 +20,49 @@
 #             ai/retros/dotfiles-maintenance/.
 
 * TODOs
-** Open [0/24]
+** Open [0/28]
+
+*** TODO Retire Contexts once BetterCmdTab has settled (personal Mac)    :design:
+**** Context
+Mission mac-window-switching (2026-12-07): BetterCmdTab (cask, config stowed from
+=configs/bettercmdtab_osx=) plus the Hammerspoon =Keyboard= module replaced Contexts
+(paid, last release Aug 2022) for local window switching. Contexts isn't running.
+Lambert: retire after a few more days of use.
+**** Action Items
+- Remove =cask "contexts"= from =machine-classes/laptop_personal_mac/brew/Brewfile=; =trash ~/Applications/Contexts.app=.
+- BetterCmdTab keeps its *shortcuts* (⌘Tab, panel keys, ⌃⌘ tiling) in the =pro.bettercmdtab.BetterCmdTab=
+  defaults plist, not in =config.json=, so they aren't in dotfiles. Decide: capture via onetimesetup, or accept defaults.
+- Work Mac: decide whether BetterCmdTab goes there too (=laptop_work_mac= Brewfile + stow).
+
+*** TODO BetterCmdTab stay-open bugs: re-test, then file upstream           :bug:
+**** Context
+With =stayOpenOnRelease=, the panel vanished on letter jump, and after m/h/q Tab switched app instead of
+moving the selection. Our old ControlTapToEscape dropped every modifier event (BetterCmdTab never saw ⌘
+released), fixed in dot-hammerspoon =eb21d99=; that may have been the cause.
+Draft issue: ai_council =my/missions/mac-window-switching/upstream-issue-draft.md=.
+**** Action Items
+- Re-test stay-open with m/h/q and letter jump; watch
+  =/usr/bin/log stream --predicate 'subsystem == "pro.bettercmdtab.BetterCmdTab"'= for =outlived its ⌘-release=.
+- Trim the draft to what still fails; Lambert files it (rokartur/BetterCmdTab).
+
+*** TODO Remote-desktop breakout key (Hyper+Esc reserved)                :design:
+**** Context
+Flow (Lambert, 2026-12-07): a remote session (mac/win/linux) gets every key and runs its own customisations;
+one reserved chord breaks out to the host. Today: remote on its own Space, or Parallels ⌘, (opens its
+settings). =Keyboard= passes everything through for apps in its =REMOTE= list. =deprecated/HyperKey.lua=
+records a failed Parallels breakout (Parallels grabs keys below Hammerspoon).
+**** Action Items
+- Test candidates per client (Screen Sharing, Windows App, Parallels, NoMachine): Space switch, a
+  Hammerspoon tap ahead of the client, the client's own "keep shortcuts for macOS" setting; Contexts as baseline.
+- =swift scripts/macos/list-event-taps.swift= shows where each client's tap sits.
+
+*** TODO Ctrl-n/p as ↑/↓ where apps lack it                              :design:
+**** Context
+Lambert prefers C-n/C-p over arrows. BetterCmdTab's panel only takes arrows (+ optional hjkl) and has no
+key remapping. =Control_NP_To_UpDown.lua= (unloaded) does this for one app via a modal.
+**** Action Items
+- Fold into =Keyboard.lua= as a per-app list (one tap, one modifier state); check whether Hammerspoon can
+  detect BetterCmdTab's panel (non-activating window).
 
 *** TODO Cask upgrade output is blind under =tee= (looks hung)           :design:
 **** Context
