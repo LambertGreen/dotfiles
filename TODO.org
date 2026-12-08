@@ -20,26 +20,7 @@
 #             ai/retros/dotfiles-maintenance/.
 
 * TODOs
-** Open [0/25]
-
-*** TODO keychain 3 rejects WezTerm's agent symlink (login warning)       :bug:
-**** Context
-First WezTerm window after a login prints =Warning: SSH_AUTH_SOCK in env points to
-~/.local/share/wezterm/agent.<pid>; rejected socket (symlink)=. keychain 3.0.10 (brew, 2026-12-01,
-Python rewrite) refuses symlinked sockets (=validate_ssh_socket= in its =agents.py=); WezTerm's
-default =mux_enable_ssh_agent= points SSH_AUTH_SOCK at such a symlink. keychain then spawns its own
-ssh-agent (=~/.keychain/=), so SSH works; it warns only when it has to spawn. Found in mission menubar-thaw.
-**** Action Items
-- Set =config.mux_enable_ssh_agent = false= in =configs/wezterm_common/dot-config/wezterm= (no
-  unix/ssh domains are used, so the symlink buys nothing). Restart WezTerm (not from a session it hosts).
-- Verify: new login, first window has no warning; =echo $SSH_AUTH_SOCK= shows the launchd socket or
-  keychain's; =ssh-add -l= lists keys; a signed commit works.
-- Apply to the work Mac too (same wezterm_common config).
-**** Status 2026-12-08 (mission dotfiles-maintenance-20261208)
-- [X] =config.mux_enable_ssh_agent = false= landed in =wezterm.lua=, macOS/Linux only: on Windows
-  WezTerm's agent proxies the OpenSSH named pipe, untested, so it keeps the default.
-- [ ] Verify on greenbook after a WezTerm restart (checks above; also: herdr missions survived it).
-- [ ] Work Mac: arrives with =just git-sync= (stowed config); restart WezTerm there and run the same checks.
+** Open [0/24]
 
 *** TODO Drop Divvy on the work Mac too                                :cleanup:
 **** Context
@@ -56,7 +37,7 @@ One brew-cleanup mission on =laptop_work_mac=, after =just git-sync=:
    dropped cask left installed is how =bing-wallpaper= came back). =just doctor-check-undeclared= shows clean after.
 2. Same pass: =brew list --cask | rg chrome= — greenbook had a stale =google-chrome-beta= beside the declared
    =google-chrome@beta= (gone there by 2026-12-08; that TODO was dropped). Uninstall the undeclared one if present.
-3. WezTerm: restart it and run the keychain checks in "keychain 3 rejects WezTerm's agent symlink" (config arrives via git-sync).
+3. WezTerm keychain fix: run the no-restart A/B from the Completed entry "keychain 3 rejects WezTerm's agent symlink".
 4. Alfred workflow: only after 1, and only once that submodule's outside changes are committed by Lambert.
 
 *** TODO Retire Contexts once BetterCmdTab has settled (personal Mac)    :design:
@@ -497,7 +478,25 @@ this plan was captured; that bump is throwaway once Spacemacs is retired.
 6. [ ] Update the emacs-plus tap/install docs and any README "install emacs"
    section to reflect the single vanilla config.
 
-** Completed [17/17]
+** Completed [18/18]
+*** DONE keychain 3 rejects WezTerm's agent symlink (login warning)       :bug:
+CLOSED: [2026-12-08 Tue]
+**** Context
+First WezTerm window after a login printed =Warning: SSH_AUTH_SOCK in env points to
+~/.local/share/wezterm/agent.<pid>; rejected socket (symlink)=. keychain 3.0.10 refuses symlinked
+sockets; WezTerm's default =mux_enable_ssh_agent= points SSH_AUTH_SOCK at such a symlink. keychain
+warns only when it has to spawn its own agent (first login). Found in mission menubar-thaw.
+**** Resolution (mission dotfiles-maintenance-20261208, 2026-12-08)
+- =config.mux_enable_ssh_agent = false= in =wezterm.lua=, macOS/Linux only (Windows: WezTerm's agent
+  proxies the OpenSSH named pipe there; untested, so it keeps the default).
+- Verified on greenbook *without restarting WezTerm*, A/B in fresh WezTerm processes:
+  =env -i <the GUI's launchd env, from ps eww -o command= -p <wezterm-gui pid>> wezterm [--config
+  mux_enable_ssh_agent=true] start --always-new-process -- <probe>=. The probe (=zsh -f=) records the
+  SSH_AUTH_SOCK WezTerm hands in, then runs the =.zprofile= keychain flags with a throwaway
+  =--dir <short $TMPDIR dir> --absolute= (forces a first-login spawn; sockets cap at 104 chars) and
+  stops that agent. New config: launchd socket handed in, no warning. Old setting: symlink handed in,
+  the exact warning. Live =~/.keychain= agent untouched (=ssh-add -l= lists the key).
+- Work Mac: the config arrives with =just git-sync=; same A/B there (see the Divvy handoff).
 *** DONE =sudo_helper.py= cannot be imported on Python 3.9              :bug:
 CLOSED: [2026-12-08 Tue]
 **** Context
