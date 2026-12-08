@@ -489,13 +489,11 @@ warns only when it has to spawn its own agent (first login). Found in mission me
 **** Resolution (mission dotfiles-maintenance-20261208, 2026-12-08)
 - =config.mux_enable_ssh_agent = false= in =wezterm.lua=, macOS/Linux only (Windows: WezTerm's agent
   proxies the OpenSSH named pipe there; untested, so it keeps the default).
-- Verified on greenbook *without restarting WezTerm*, A/B in fresh WezTerm processes:
-  =env -i <the GUI's launchd env, from ps eww -o command= -p <wezterm-gui pid>> wezterm [--config
-  mux_enable_ssh_agent=true] start --always-new-process -- <probe>=. The probe (=zsh -f=) records the
-  SSH_AUTH_SOCK WezTerm hands in, then runs the =.zprofile= keychain flags with a throwaway
-  =--dir <short $TMPDIR dir> --absolute= (forces a first-login spawn; sockets cap at 104 chars) and
-  stops that agent. New config: launchd socket handed in, no warning. Old setting: symlink handed in,
-  the exact warning. Live =~/.keychain= agent untouched (=ssh-add -l= lists the key).
+- Verified on greenbook *without restarting WezTerm*: A/B in fresh WezTerm processes under the running
+  GUI's launchd env, with =scripts/macos/gui_launch_env.py= + =scripts/macos/probes/ssh-agent-first-login.sh=
+  (exact commands in the script's docstring). The probe records the SSH_AUTH_SOCK WezTerm hands in, then
+  forces a first-login keychain spawn in a throwaway =--dir= and stops it. New config: launchd socket, no
+  warning. =--config mux_enable_ssh_agent=true=: symlink, the exact warning. Live =~/.keychain= agent untouched.
 - Work Mac: the config arrives with =just git-sync=; same A/B there (see the Divvy handoff).
 *** DONE =sudo_helper.py= cannot be imported on Python 3.9              :bug:
 CLOSED: [2026-12-08 Tue]
