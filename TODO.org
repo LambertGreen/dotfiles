@@ -20,7 +20,7 @@
 #             ai/retros/dotfiles-maintenance/.
 
 * TODOs
-** Open [0/29]
+** Open [0/25]
 
 *** TODO keychain 3 rejects WezTerm's agent symlink (login warning)       :bug:
 **** Context
@@ -50,6 +50,14 @@ because that Mac wasn't here to test on. Windows classes keep Divvy (it's live t
 - Remove =cask "divvy"= from =machine-classes/laptop_work_mac/brew/Brewfile=; =brew uninstall --cask divvy=; trash the app.
 - Alfred workflow "Divvy hotkey mappings" (=user.workflow.40C2CE43-…= in =configs/alfred-settings=, shared
   by both Macs): remove it once neither Mac has Divvy. That submodule had uncommitted outside changes on 2026-12-08.
+**** Handoff for the work Mac's Council (mission dotfiles-maintenance-20261208, 2026-12-08)
+One brew-cleanup mission on =laptop_work_mac=, after =just git-sync=:
+1. Divvy: drop the Brewfile line *and* =brew uninstall --cask divvy= in the same commit/session (a declared-then-
+   dropped cask left installed is how =bing-wallpaper= came back). =just doctor-check-undeclared= shows clean after.
+2. Same pass: =brew list --cask | rg chrome= — greenbook had a stale =google-chrome-beta= beside the declared
+   =google-chrome@beta= (gone there by 2026-12-08; that TODO was dropped). Uninstall the undeclared one if present.
+3. WezTerm: restart it and run the keychain checks in "keychain 3 rejects WezTerm's agent symlink" (config arrives via git-sync).
+4. Alfred workflow: only after 1, and only once that submodule's outside changes are committed by Lambert.
 
 *** TODO Retire Contexts once BetterCmdTab has settled (personal Mac)    :design:
 **** Context
@@ -251,15 +259,6 @@ cross-project context. As of 2026-08-31 that workspace *is* bootstrapped on this
 machine (repo cloned, =cortana= stowed, herdr workspace live), so this is no
 longer blocked — it just wants a session with the wider context loaded.
 
-*** TODO Add =fortune= to =nvim= startup screen                         :design:
-**** Description
-+ Reference: https://www.reddit.com/r/neovim/comments/pj99r4/alphanvim_lua_powered_startup_screen/
-
-*** TODO Add app for doing presentations                                :design:
-**** Requirements [0/2]
-***** [ ] Show mouse cursor
-***** [ ] Zoom in/out
-
 *** TODO Automate apt PPA registration (apt's equivalent of =brew tap=)
 **** Context
 Some apt packages live in PPAs, not the default archive, so a bare
@@ -280,26 +279,6 @@ over =scripts/= returns nothing), so PPAs are only documented as comments.
 See closed TODO "Add application install steps/scripts" — same class of
 problem (provider must be registered before install) previously handled for
 =brew tap= / =scoop bucket= via README instructions.
-
-*** TODO Implement Dotfiles API for emacs and neovim                    :design:
-**** Context
-Following the successful implementation of the Dotfiles API architecture for zsh/zinit, extend this pattern to other app-based package managers to maintain consistent conversational configuration management.
-**** Implementation Requirements:
-***** Emacs API Functions:
-- =lgreen-emacs-status=: Query elpaca package manager state
-- =lgreen-await-emacs-ready=: Wait for packages to finish loading
-- =lgreen-ensure-packages-updated=: Update all packages via elpaca
-***** Neovim API Functions:
-- =lgreen_nvim_status()=: Query lazy.nvim plugin manager state
-- =lgreen_await_nvim_ready(timeout)=: Wait for plugins to be ready
-- =lgreen_ensure_plugins_updated()=: Update all plugins via lazy.nvim
-**** Benefits:
-- Maintains conversational "May I help you?" user experience
-- Allows testing/automation to use dotfiles API instead of directly calling elpaca/lazy.nvim
-- Preserves the respectful, timeout-based auto-setup for interactive users
-- Enables swapping plugin managers without changing Docker/CI configuration
-**** Reference:
-See =docs/DOTFILES_API_ARCHITECTURE.md= for the architectural philosophy and implementation patterns.
 
 *** TODO Nine pyright errors in =src/dotfiles_pm= (pre-existing)        :bug:
 **** Context
@@ -330,16 +309,6 @@ Brew's own suggestion for the cycle:
 =brew uninstall --ignore-dependencies --force libtiff webp && brew install libtiff webp=.
 For openssl@1.1, find the referrer first — =brew uses --installed openssl@1.1=.
 Neither blocks anything today; both are noise on every =brew bundle check=.
-
-*** TODO Undeclared duplicate cask: =google-chrome-beta=                :bug:
-**** Context
-=brew list --cask= shows both =google-chrome-beta= and =google-chrome@beta=, but
-only =google-chrome@beta= is declared in
-=machine-classes/laptop_personal_mac/brew/Brewfile=. Looks like an upstream cask
-rename that left the old one installed.
-**** Action
-=just doctor-check-undeclared= to confirm, then uninstall the undeclared one.
-Check =laptop_work_mac= for the same duplicate before removing.
 
 *** TODO =bing-wallpaper= resurrected by =just upgrade= (work)          :bug:
 **** Context
