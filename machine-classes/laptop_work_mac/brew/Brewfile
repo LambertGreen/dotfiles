@@ -215,7 +215,7 @@ cask "docker-desktop"
 
 # System Tools & Integration
 cask "1password"             # System integration, browser extensions
-cask "alfred@4"             # System-wide shortcuts, may need accessibility permissions
+cask "alfred"               # v6; System-wide shortcuts, may need accessibility permissions
 cask "hammerspoon"          # System automation, accessibility permissions
 cask "microsoft-auto-update"
 cask "microsoft-word"
