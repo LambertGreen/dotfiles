@@ -20,7 +20,17 @@
 #             ai/retros/dotfiles-maintenance/.
 
 * TODOs
-** Open [0/28]
+** Open [0/29]
+
+*** TODO Drop Divvy on the work Mac too                                :cleanup:
+**** Context
+Mission menubar-thaw (2026-12-08): Divvy (Intel-only, unmaintained) removed from
+=laptop_personal_mac=; Hammerspoon =WindowManagement= drives native tiling. Kept elsewhere
+because that Mac wasn't here to test on. Windows classes keep Divvy (it's live there).
+**** Action Items
+- Remove =cask "divvy"= from =machine-classes/laptop_work_mac/brew/Brewfile=; =brew uninstall --cask divvy=; trash the app.
+- Alfred workflow "Divvy hotkey mappings" (=user.workflow.40C2CE43-…= in =configs/alfred-settings=, shared
+  by both Macs): remove it once neither Mac has Divvy. That submodule had uncommitted outside changes on 2026-12-08.
 
 *** TODO Retire Contexts once BetterCmdTab has settled (personal Mac)    :design:
 **** Context
