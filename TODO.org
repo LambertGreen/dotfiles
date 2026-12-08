@@ -20,7 +20,21 @@
 #             ai/retros/dotfiles-maintenance/.
 
 * TODOs
-** Open [0/29]
+** Open [0/30]
+
+*** TODO keychain 3 rejects WezTerm's agent symlink (login warning)       :bug:
+**** Context
+First WezTerm window after a login prints =Warning: SSH_AUTH_SOCK in env points to
+~/.local/share/wezterm/agent.<pid>; rejected socket (symlink)=. keychain 3.0.10 (brew, 2026-12-01,
+Python rewrite) refuses symlinked sockets (=validate_ssh_socket= in its =agents.py=); WezTerm's
+default =mux_enable_ssh_agent= points SSH_AUTH_SOCK at such a symlink. keychain then spawns its own
+ssh-agent (=~/.keychain/=), so SSH works; it warns only when it has to spawn. Found in mission menubar-thaw.
+**** Action Items
+- Set =config.mux_enable_ssh_agent = false= in =configs/wezterm_common/dot-config/wezterm= (no
+  unix/ssh domains are used, so the symlink buys nothing). Restart WezTerm (not from a session it hosts).
+- Verify: new login, first window has no warning; =echo $SSH_AUTH_SOCK= shows the launchd socket or
+  keychain's; =ssh-add -l= lists keys; a signed commit works.
+- Apply to the work Mac too (same wezterm_common config).
 
 *** TODO Drop Divvy on the work Mac too                                :cleanup:
 **** Context
