@@ -20,7 +20,7 @@
 #             ai/retros/dotfiles-maintenance/.
 
 * TODOs
-** Open [0/30]
+** Open [0/29]
 
 *** TODO keychain 3 rejects WezTerm's agent symlink (login warning)       :bug:
 **** Context
@@ -294,23 +294,6 @@ Following the successful implementation of the Dotfiles API architecture for zsh
 **** Reference:
 See =docs/DOTFILES_API_ARCHITECTURE.md= for the architectural philosophy and implementation patterns.
 
-*** TODO =sudo_helper.py= cannot be imported on Python 3.9              :bug:
-**** Context
-=src/dotfiles_pm/sudo_helper.py:64= declares =def _find_linux_askpass() -> str | None:=
-with no =from __future__ import annotations=. The =X | Y= union is evaluated at
-def time, so on Python 3.9 importing the module raises =TypeError=.
-**** Why it matters
-Bare =/usr/bin/python3= on macOS *is* 3.9 (3.9.6 on macOS 26.6.2). The direnv
-venv (3.13) and brew python (3.14) mask this on a configured machine — but the
-bootstrap path this repo owns is exactly the case where neither exists yet.
-**** Fix options
-- Add =from __future__ import annotations= (one line, restores 3.9 import), or
-- Use =Optional[str]=, or
-- Decide 3.10+ is the floor and *declare* it (nothing in the repo states a
-  minimum today, which is why this went unnoticed).
-**** Source
-ai/retros/dotfiles-maintenance/2026-09-01-personal.md
-
 *** TODO Nine pyright errors in =src/dotfiles_pm= (pre-existing)        :bug:
 **** Context
 Now visible since =pyrightconfig.json= (=ffd161c=) lets pyright resolve the
@@ -538,7 +521,19 @@ this plan was captured; that bump is throwaway once Spacemacs is retired.
 6. [ ] Update the emacs-plus tap/install docs and any README "install emacs"
    section to reflect the single vanilla config.
 
-** Completed [16/16]
+** Completed [17/17]
+*** DONE =sudo_helper.py= cannot be imported on Python 3.9              :bug:
+CLOSED: [2026-12-08 Tue]
+**** Context
+=src/dotfiles_pm/sudo_helper.py= declared =def _find_linux_askpass() -> str | None:=
+with no =from __future__ import annotations=, so importing it on Python 3.9 (bare
+=/usr/bin/python3= on macOS, the bootstrap interpreter) raised =TypeError=.
+Source: ai/retros/dotfiles-maintenance/2026-09-01-personal.md
+**** Resolution (mission dotfiles-maintenance-20261208, 2026-12-08)
+- Added =from __future__ import annotations=; =/usr/bin/python3= (3.9.6, macOS 27.2.1) now imports it.
+  It was the only module in =src/= with the pattern.
+- =tests/test_py39_importable.py= checks the syntax tree of every =src/**/*.py= module and fails on an
+  =X | Y= annotation without the future import, so it needs no 3.9 interpreter to run.
 *** DONE Automate Screenshot target = Clipboard (macOS onetimesetup)     :design:
 CLOSED: [2026-12-05 Sat 22:15]
 **** Context

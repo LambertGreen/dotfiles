@@ -16,6 +16,10 @@ On Windows the model is different: elevation is done by a separate binary
 for how the elevation binary is resolved for commands like `choco upgrade`.
 """
 
+# Postponed annotations: keeps `str | None` importable on Python 3.9, which is
+# macOS's bare /usr/bin/python3 — the bootstrap path, before any venv exists.
+from __future__ import annotations
+
 import os
 import platform
 import re
