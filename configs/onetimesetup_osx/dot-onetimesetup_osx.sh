@@ -71,6 +71,8 @@ lgreen_onetimesetup_macos_finder() {
 # Scrolling: no task. Natural is the macOS default (trackpad); Mos (Brewfile
 # cask) reverses only the mouse wheel with its default settings. Mos's first
 # launch (Accessibility, Launch at login) is manual. See ONETIMESETUP_PLAN.md.
+# Keep Mos's own "hide status bar icon" off (com.caldis.Mos hideStatusItem false):
+# Thaw (Brewfile) hides it instead, so it stays reachable from the Thaw Bar.
 
 lgreen_onetimesetup_macos_minimap_font() {
     _onetimesetup_log "==> Installing Minimap Font"
@@ -310,6 +312,44 @@ lgreen_onetimesetup_macos_spotlight_hotkey() {
     lgreen_onetimesetup_record_task "macos_spotlight_hotkey"
 }
 
+# Spotlight's menu bar icon off (it stays on the keyboard: see the hotkey task
+# above). Thaw (Brewfile) hides app icons with its Native method, which never
+# hides Apple's own items, so Spotlight goes at the source. Keys are what System
+# Settings -> Menu Bar -> Spotlight -> Don't Show writes on macOS 27.2.1 (found
+# by diffing every defaults domain around the click): per-host
+# com.apple.Spotlight MenuItemHidden, per-host com.apple.controlcenter
+# Spotlight = 8 (don't show; Show writes 2), and the visibility key in
+# com.apple.campo (Spotlight's bundle on 27) removed. Writing them and restarting
+# ControlCenter hides the icon live, no logout (verified on macOS 27.2.1).
+lgreen_onetimesetup_macos_spotlight_menubar() {
+    _onetimesetup_log "==> macOS Spotlight menu bar icon -> hidden"
+
+    local hidden cc
+    hidden=$(defaults -currentHost read com.apple.Spotlight MenuItemHidden 2>/dev/null)
+    cc=$(defaults -currentHost read com.apple.controlcenter Spotlight 2>/dev/null)
+
+    if [ "$hidden" = "1" ] && [ "$cc" = "8" ]; then
+        _onetimesetup_log "  ✓ Already hidden (MenuItemHidden=1, controlcenter Spotlight=8)"
+        lgreen_onetimesetup_record_task "macos_spotlight_menubar"
+        return 0
+    fi
+
+    if _onetimesetup_is_dryrun; then
+        _onetimesetup_log "  DRYRUN: Would set MenuItemHidden ${hidden:-<unset>} -> 1, controlcenter Spotlight ${cc:-<unset>} -> 8"
+        _onetimesetup_log "  DRYRUN: Would delete com.apple.campo 'NSStatusItem VisibleCC Item-0' and restart ControlCenter"
+        lgreen_onetimesetup_record_task "macos_spotlight_menubar"
+        return 0
+    fi
+
+    defaults -currentHost write com.apple.Spotlight MenuItemHidden -bool true
+    defaults -currentHost write com.apple.controlcenter Spotlight -int 8
+    defaults delete com.apple.campo "NSStatusItem VisibleCC Item-0" 2>/dev/null
+    killall ControlCenter 2>/dev/null
+    _onetimesetup_log "  ✓ Spotlight icon hidden (was MenuItemHidden=${hidden:-unset}, controlcenter Spotlight=${cc:-unset})"
+
+    lgreen_onetimesetup_record_task "macos_spotlight_menubar"
+}
+
 # Finicky as the default browser, so every link opened from another app goes
 # through ~/.finicky.js (lanes: Chrome = work, Chrome Beta = personal).
 # Scriptable: `duti -s` for the http/https schemes and public.html.
@@ -389,6 +429,7 @@ lgreen_onetimesetup_run_platform() {
     lgreen_onetimesetup_macos_screenshot
     lgreen_onetimesetup_macos_capslock_control
     lgreen_onetimesetup_macos_spotlight_hotkey
+    lgreen_onetimesetup_macos_spotlight_menubar
     lgreen_onetimesetup_macos_default_browser
 
     # Note: TCC reset available as lgreen_onetimesetup_macos_tcc_reset

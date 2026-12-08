@@ -227,11 +227,21 @@ cask "contexts"
 cask "cursorcerer"
 cask "divvy"                # TODO: remove before Rosetta 2 goes (Intel-only, unmaintained); Hammerspoon WindowManagement now drives native tiling
 cask "grandperspective"
-cask "hiddenbar"
 cask "homerow"
 cask "keycastr"
 cask "shortcat"
 cask "stats"
+# Menu bar manager (replaces hiddenbar, which breaks with the notch on macOS 27).
+# thaw@beta = Thaw 3, the only Thaw for macOS 27; switch to "thaw" once 3.0 ships stable.
+# Manual, on purpose: permissions (Accessibility, Menu Bar Layout Access) and item
+# placement. macOS 27 keeps the menu bar order in its own protected file, and Thaw's
+# plist holds per-Mac keys, so neither belongs in dotfiles. Hidden: Alfred, Claude, Mos
+# (plus BetterCmdTab, Finicky, Wi-Fi); hiding method Native. Spotlight's icon can't be
+# hidden by Native (Apple item): onetimesetup_osx macos_spotlight_menubar turns it off.
+# If revealed items collide with the notch: Settings -> Thaw Bar (per display).
+# Native is required here, not a taste: casks land in ~/Applications (HOMEBREW_CASK_OPTS
+# in shell_osx), and with Full hiding Thaw 3 drops items of apps run outside /Applications.
+cask "thaw@beta"
 cask "vanilla"
 
 # GUI Applications - Window Management
