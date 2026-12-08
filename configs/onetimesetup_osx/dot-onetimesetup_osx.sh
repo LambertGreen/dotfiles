@@ -184,7 +184,7 @@ lgreen_onetimesetup_macos_screenshot() {
 # (Apple Silicon built-in keyboards report 0-0). macOS applies it at login; the
 # hidutil call makes it live for the current session too. External keyboards are
 # out of scope (the Dygma Raise does this in firmware). Hammerspoon's
-# ControlTapToEscape builds on it (tap Control = Esc). Karabiner/kanata are not
+# Keyboard module builds on it (tap Control = Esc). Karabiner/kanata are not
 # used: not allowed on the work Mac, and their tap-hold is timing based.
 # Values are what System Settings itself writes (verified on macOS 27.2.1 by diffing
 # `defaults -currentHost export -g` around a manual toggle): "Control" in the Modifier
@@ -273,7 +273,7 @@ lgreen_onetimesetup_macos_capslock_control() {
 
 # Spotlight "Show Spotlight search" moves off Cmd-Space (Alfred owns it on every
 # Mac) to the hyper chord Ctrl-Opt-Shift-Cmd-Space. Nobody types that chord:
-# Hammerspoon's RightCmdLayer sends it on Right-Cmd+Space. Opt-Space was rejected:
+# Hammerspoon's Keyboard module sends it on Right-Cmd+Space (Right Cmd = Hyper). Opt-Space was rejected:
 # it shadows Emacs's M-SPC leader. Symbolic hotkey 64 = Show Spotlight search
 # (65, the Finder search window, stays Cmd-Opt-Space). Parameters are
 # (char, keycode, modifier mask): 32 = space, 49 = Space keycode,
