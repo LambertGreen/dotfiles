@@ -1120,7 +1120,26 @@ _check_ssh_config_permissions() {
     else
         $log_output "  • ℹ️  SSH config not found (not yet stowed)"
     fi
+    _check_gnupg_links "$log_output"
     $log_output
+}
+
+# ~/.gnupg entries (other than gpg.conf / gpg-agent.conf) that link into the repo:
+# GnuPG would write private keys into a git checkout. See scripts/gnupg/check-links.sh.
+_check_gnupg_links() {
+    local log_output="$1" stray line checker
+    # Next to this library, not under DOTFILES_DIR: tests point DOTFILES_DIR at a fake repo.
+    checker="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/gnupg/check-links.sh"
+    if stray=$(GNUPGHOME="${GNUPGHOME:-$TEST_HOME/.gnupg}" HOME="$TEST_HOME" DOTFILES_DIR="$DOTFILES_DIR" \
+            bash "$checker"); then
+        $log_output "  • ✅ ~/.gnupg keeps its data local (only gpg.conf/gpg-agent.conf link into dotfiles)"
+        return 0
+    fi
+    while IFS= read -r line; do
+        [[ -n "$line" ]] || continue
+        $log_output "  • ❌ GnuPG data links into dotfiles: $line"
+        ERRORS+=("GnuPG data links into the dotfiles repo (keys would be written there): $line")
+    done <<< "$stray"
 }
 
 # Check macOS file associations against ~/.config/duti/defaults.duti

@@ -251,6 +251,16 @@ if [ ${#failures[@]} -gt 0 ]; then
     log_output "   just doctor-check-health"
 fi
 
+# Loud on purpose: a ~/.gnupg entry folded into the repo means GnuPG writes keys
+# into a git checkout, and git cannot see it while the directory is empty.
+if ! gnupg_stray=$(bash "$DOTFILES_DIR/scripts/gnupg/check-links.sh"); then
+    log_output ""
+    log_output "🚨🚨🚨 ~/.gnupg links into the dotfiles repo (keys would be written there) 🚨🚨🚨"
+    while IFS= read -r line; do log_output "   • $line"; done <<< "$gnupg_stray"
+    log_output "   Only gpg.conf and gpg-agent.conf may link into dotfiles. Move the real"
+    log_output "   data back into ~/.gnupg, then remove the link. Check: just doctor-check-health"
+fi
+
 log_output ""
 log_output "✅ Stow operation completed (GNU Stow only reports errors)"
 log_output ""
