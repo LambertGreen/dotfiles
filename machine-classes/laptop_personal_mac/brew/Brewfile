@@ -225,7 +225,6 @@ cask "bettercmdtab"         # window switcher on ⌘Tab (fuzzy /, per-window); t
 cask "caffeine"
 cask "contexts"
 cask "cursorcerer"
-cask "divvy"                # TODO: remove before Rosetta 2 goes (Intel-only, unmaintained); Hammerspoon WindowManagement now drives native tiling
 cask "grandperspective"
 cask "homerow"
 cask "keycastr"
@@ -238,7 +237,8 @@ cask "stats"
 # plist holds per-Mac keys, so neither belongs in dotfiles. Hidden: Alfred, Claude, Mos
 # (plus BetterCmdTab, Finicky, Wi-Fi); hiding method Native. Spotlight's icon can't be
 # hidden by Native (Apple item): onetimesetup_osx macos_spotlight_menubar turns it off.
-# If revealed items collide with the notch: Settings -> Thaw Bar (per display).
+# Thaw Bar off (Lambert 2026-12-08: inline reveal fits); if revealed items ever collide
+# with the notch: Settings -> Thaw Bar (per display).
 # Native is required here, not a taste: casks land in ~/Applications (HOMEBREW_CASK_OPTS
 # in shell_osx), and with Full hiding Thaw 3 drops items of apps run outside /Applications.
 cask "thaw@beta"
