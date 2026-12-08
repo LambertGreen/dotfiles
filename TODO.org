@@ -35,6 +35,11 @@ ssh-agent (=~/.keychain/=), so SSH works; it warns only when it has to spawn. Fo
 - Verify: new login, first window has no warning; =echo $SSH_AUTH_SOCK= shows the launchd socket or
   keychain's; =ssh-add -l= lists keys; a signed commit works.
 - Apply to the work Mac too (same wezterm_common config).
+**** Status 2026-12-08 (mission dotfiles-maintenance-20261208)
+- [X] =config.mux_enable_ssh_agent = false= landed in =wezterm.lua=, macOS/Linux only: on Windows
+  WezTerm's agent proxies the OpenSSH named pipe, untested, so it keeps the default.
+- [ ] Verify on greenbook after a WezTerm restart (checks above; also: herdr missions survived it).
+- [ ] Work Mac: arrives with =just git-sync= (stowed config); restart WezTerm there and run the same checks.
 
 *** TODO Drop Divvy on the work Mac too                                :cleanup:
 **** Context

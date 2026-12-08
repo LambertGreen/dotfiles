@@ -54,6 +54,15 @@ else
   config.default_prog = { 'zsh', '-l' }
 end
 
+-- macOS/Linux: keychain owns the ssh-agent. WezTerm's default agent points
+-- SSH_AUTH_SOCK at a symlink (~/.local/share/wezterm/agent.<pid>) that
+-- keychain >= 3 rejects ("rejected socket (symlink)") and then spawns its own
+-- agent anyway. No unix/ssh mux domains are used, so the symlink buys nothing.
+-- Windows keeps the default: there it proxies the OpenSSH named pipe (untested).
+if not wezterm.target_triple:find('windows') then
+  config.mux_enable_ssh_agent = false
+end
+
 -- Tab bar: always show fancy tab bar so WezTerm draws its own dark title area
 -- (native macOS title bar follows system appearance and can't be forced dark)
 config.use_fancy_tab_bar = true
