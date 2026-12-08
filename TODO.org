@@ -104,14 +104,16 @@ file appeared and no child process existed. The parent waited ~2 days until kill
 **** Action Items
 - Time out the wait for a status file that never appears; fail that PM and continue.
 
-*** TODO Worktree runs: venv fallback and false CRITICAL in doctor-check-health :design:
+*** TODO Worktree runs: no venv, so =just update= uses system python      :design:
 **** Context
-In a git worktree there is no =.direnv= venv, so =just update= falls back to system python 3.9 and
-fails on =str | None= in =sudo_helper.py=. =doctor-check-health= also reports CRITICAL "Not a git
-repository" because =.git= is a file in a worktree.
+In a git worktree there is no =.direnv= venv, so =just update= falls back to system python 3.9.
+Lower stakes since 2026-11-26: dotfiles missions run in the primary checkout, not worktrees.
 **** Action Items
 - Justfile: fall back to the primary checkout's venv, or document the =PATH= workaround.
-- Health: accept a =.git= file (=git rev-parse --git-dir=) as a repository.
+**** Done 2026-12-08 (mission dotfiles-maintenance-20261208)
+- The 3.9 import crash is fixed (=sudo_helper.py=, see Completed), so a 3.9 fallback now gets further.
+- =doctor-check-health= no longer reports CRITICAL "Not a git repository" in a worktree: =.git= may be
+  a file, and =git rev-parse --git-dir= confirms it (=tests/test_health_git_status.py=).
 
 *** TODO Install remaining missing packages via correct package managers :design:
 **** Context

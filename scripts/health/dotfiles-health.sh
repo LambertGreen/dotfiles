@@ -943,7 +943,9 @@ dotfiles_check_health() {
 _check_git_status() {
     local log_output="$1"
 
-    if [[ -d "$DOTFILES_DIR/.git" ]]; then
+    # .git is a directory in a clone but a "gitdir:" file in a worktree (and in a
+    # submodule checkout); -e accepts both, and git confirms it is a usable repo.
+    if [[ -e "$DOTFILES_DIR/.git" ]] && git -C "$DOTFILES_DIR" rev-parse --git-dir >/dev/null 2>&1; then
         cd "$DOTFILES_DIR"
         local branch git_status
         branch=$(git branch --show-current 2>/dev/null || echo "unknown")
