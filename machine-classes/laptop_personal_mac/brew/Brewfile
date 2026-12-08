@@ -287,6 +287,7 @@ cask "wezterm@nightly"
 
 # GUI Applications - Terminals
 # (wezterm listed above in development)
+cask "rex-app"   # Rex (Superlogical): terminal multiplexer, persistent sessions; links `rex` CLI. Not formula "rex" (Rexify)
 
 # GUI Applications - Graphics & Media
 cask "blender"
