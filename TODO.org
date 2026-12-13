@@ -20,7 +20,7 @@
 #             ai/retros/dotfiles-maintenance/.
 
 * TODOs
-** Open [0/24]
+** Open [0/25]
 
 *** TODO Drop Divvy on the work Mac too                                :cleanup:
 **** Context
@@ -40,17 +40,14 @@ One brew-cleanup mission on =laptop_work_mac=, after =just git-sync=:
 3. WezTerm keychain fix: run the no-restart A/B from the Completed entry "keychain 3 rejects WezTerm's agent symlink".
 4. Alfred workflow: only after 1, and only once that submodule's outside changes are committed by Lambert.
 
-*** TODO Retire Contexts once BetterCmdTab has settled (personal Mac)    :design:
+*** TODO BetterCmdTab: capture its shortcuts; decide for the work Mac     :design:
 **** Context
-Mission mac-window-switching (2026-12-07): BetterCmdTab (cask, config stowed from
-=configs/bettercmdtab_osx=) plus the Hammerspoon =Keyboard= module replaced Contexts
-(paid, last release Aug 2022) for local window switching. Contexts isn't running.
-Lambert: retire after a few more days of use.
+BetterCmdTab replaced Contexts on the personal Mac (retired 2026-12-13, see Completed).
 **** Action Items
-- Remove =cask "contexts"= from =machine-classes/laptop_personal_mac/brew/Brewfile=; =trash ~/Applications/Contexts.app=.
 - BetterCmdTab keeps its *shortcuts* (⌘Tab, panel keys, ⌃⌘ tiling) in the =pro.bettercmdtab.BetterCmdTab=
   defaults plist, not in =config.json=, so they aren't in dotfiles. Decide: capture via onetimesetup, or accept defaults.
-- Work Mac: decide whether BetterCmdTab goes there too (=laptop_work_mac= Brewfile + stow).
+- Work Mac: decide whether BetterCmdTab goes there too (=laptop_work_mac= Brewfile + stow). That Brewfile still
+  declares =cask "contexts"=.
 
 *** TODO BetterCmdTab stay-open bugs: re-test, then file upstream           :bug:
 **** Context
@@ -193,8 +190,9 @@ this cannot be a blind =rm -rf=:
 3. [ ] Resolve =ONETIMESETUP_PLAN.md= / =WINDOWS_REBUILD_ISSUES.md=: either
    finish porting =deprecated/setup*=, or rewrite those "Source:" references to
    point at a git SHA instead of a live path.
-4. [ ] Check =deprecated/toml-package-management/= (14 files) — no references
-   found outside =deprecated/= itself; likely a clean delete.
+4. [X] Delete =deprecated/toml-package-management/= (14 files). Done 2026-12-13 (mission
+   dotfiles-maintenance-20261213): only =docs/archive/DEPRECATED-CATEGORY-SYSTEM.md= referred to it;
+   it now cites =aa531e8=, the last commit with the folder.
 5. [ ] Update =machine-classes/desktop_work_win/README.md= before removing the
    scoop/pacman exports.
 6. [ ] Delete the remainder of =deprecated/=.
@@ -429,68 +427,81 @@ Recover =<full-sha>= from =INSTALL_RECEIPT.json= in the current keg, or
 Detection is now covered — =doctor-check-health= runs the binaries rather than
 just locating them (=e5634cf=). This item is about *prevention/recovery*.
 
-*** TODO Tap patch =emacs-mac-31.1-multi-tty.diff= fails on current HEAD :bug:
+*** TODO Work Mac: move =emacs-mac-exp@31= to the LambertGreen tap fork  :cleanup:
 **** Context
-=brew upgrade --fetch-HEAD pkryger/emacsmacport-exp/emacs-mac-exp@31= fails at
-the patch stage on =HEAD-ecf4b0e=:
-#+begin_example
-Applying emacs-mac-31.1-multi-tty.diff
-patching file 'src/frame.c'
-1 out of 1 hunks failed--saving rejects to 'src/frame.c.rej'
-#+end_example
-**** Impact
-Emacs cannot be advanced to current HEAD at all — unrelated to the tree-sitter
-breakage, but it removed the obvious remedy for it.
-**** Update 2026-12-12: fixed on the personal Mac via a fork
-The pinned =HEAD-3547928= also lacked jdtsmith's macOS 27 fixes (dead yellow/green
-title-bar buttons on a physical trackpad press; jdtsmith/emacs-mac#151), which
-live only on branch =emacs-mac-31=. =emacs-mac-31= already contains the multi-tty
-change, so the tap patch double-applies there too. The fork
-https://github.com/LambertGreen/homebrew-emacsmacport-exp (=34291c9=) builds
-=emacs-mac-31= by default (=HOMEBREW_EMACS_MAC_31_BRANCH= overrides) and applies
-multi-tty/swallow-exceptions only on the legacy exp branch. The personal Brewfile
-now uses it; greenbook runs =HEAD-d3e85a1= (31.1.50).
-**** Action (remaining)
-- Work Mac is still on =pkryger/emacsmacport-exp= and still pinned. If it is on
-  macOS 27 it has the same button bug: move its Brewfile to the fork too.
-- Optional: offer the fork's change upstream as a PR to pkryger.
+The personal Mac builds =emacs-mac-31= from the fork https://github.com/LambertGreen/homebrew-emacsmacport-exp
+since 2026-12-12 (see Completed "Tap patch … fails on current HEAD"). =laptop_work_mac= still declares
+=tap "pkryger/emacsmacport-exp"= and =brew "pkryger/emacsmacport-exp/emacs-mac-exp@31"=, pinned at a HEAD
+the tap patch can't advance past. On macOS 27 it also has the dead title-bar button bug.
+**** Handoff for the work Mac's Council (mission dotfiles-maintenance-20261213, 2026-12-13)
+One session on =laptop_work_mac=, after =just git-sync=:
+1. Brewfile: =tap "LambertGreen/emacsmacport-exp"= and =brew "LambertGreen/emacsmacport-exp/emacs-mac-exp@31"=
+   (same args as the personal Brewfile), dropping the pkryger lines.
+2. Back up the current keg as greenbook did (=~/.dotfiles/backups/emacs-mac-exp/HEAD-<sha>-<stamp>=), then
+   =brew untap pkryger/emacsmacport-exp= and build from the fork (the recovery recipe in "=emacs-mac-exp@31=
+   breaks when a dependency's dylib bumps" shows the env vars). Same formula name, so Alfred's
+   =/opt/homebrew/opt/emacs-mac-exp@31/Emacs.app= entries need no change.
+3. Check: =emacs --version=, =just doctor-check-health=, title-bar buttons on a trackpad press if on macOS 27.
+- Optional, any machine: offer the fork's change upstream as a PR to pkryger.
 
-*** TODO Consolidate Emacs configs: retire Spacemacs + Doom + Chemacs, keep vanilla + purgatory :design:
+*** TODO Work Mac: reconcile the stow WARNs (=~/.claude=, VS Code)        :cleanup:
 **** Context
-The Emacs setup has accumulated more configs than are actually used. The
-*primary* config is now =vanilla= — our own config, heavily inspired by Doom but
-standing on its own. Doom itself is no longer needed. Spacemacs is on the way
-out. Chemacs 2 (the profile switcher) is only there to juggle multiple configs;
-with the consolidation it becomes unnecessary.
+2026-12-03 (Council gardening): =just stow= on =laptop_work_mac= warns that =ai_claude_work= can't stow over the
+real =~/.claude/settings.json= (=~/.claude= is a real dir, not the folder link; =CLAUDE.md= is still linked from
+the old per-file =ai_claude=), and that =vscode_osx='s =Code/User/settings.json= (+1 more) is a real file. Left
+as-is because =--adopt= would overwrite live settings.
+**** Handoff for the work Mac's Council (mission dotfiles-maintenance-20261213, 2026-12-13)
+1. =~/.claude=: this is the unmigrated state. Run the migration runbook in =configs/ai_claude_my/README.md= with
+   =ai_claude_my= → =ai_claude_work=, plus the work specifics in =configs/ai_claude_work/README.md= (review the
+   adopted =settings.json= diff: no secrets, =$HOME/= in hook commands). =just doctor-check-claude-settings= is
+   the check.
+2. VS Code: =diff= the live =~/Library/Application Support/Code/User/settings.json= (and the other file stow
+   names) against =configs/vscode_osx=; keep what the work Mac needs, then replace the real file with the link.
+3. =just stow-check= exits 0 when done.
 
-Keep:
-- *vanilla* — the primary, our own Doom-inspired config.
-- *purgatory* (=dot-emacs.purgatory=) — the exploration into a lighter,
-  non-Evil-mode config. Worth keeping as an alternate.
-
-Retire:
-- *Spacemacs* — =configs/emacs_common/dot-emacs.spacemacs= and its user config
-  =configs/emacs_common/dot-spacemacs.d= (both submodules).
-- *Doom* — =configs/emacs_common/dot-emacs.doom= and =configs/emacs_common/dot-doom.d=
-  (both submodules). Vanilla replaces it.
-- *Chemacs* — the =~/.emacs-profiles.el= / chemacs profile-switching machinery,
-  once there is no longer a set of parallel configs to switch between.
-**** Note
-The Spacemacs pin was just bumped 292 commits (2026-09-01 maintenance run) before
-this plan was captured; that bump is throwaway once Spacemacs is retired.
+*** TODO Emacs configs: vanilla primary, Doom + Spacemacs kept as reference :design:
+**** Context
+=vanilla= (=~/.emacs.d=) is the primary config: our own, Doom-inspired. Lambert first planned to retire Doom,
+Spacemacs and Chemacs, then on 2026-12-13 chose to *keep* Doom and Spacemacs side by side as reference
+configs ("pretty nice to quickly check how things looked"), launched from Alfred with
+=emacs-mac-exp@31 --init-directory ~/.emacs.{doom,spacemacs,purgatory}=. Chemacs is gone (no
+=~/.emacs-profiles.el=; =--init-directory= replaced it).
+**** Done 2026-12-13 (mission dotfiles-maintenance-20261213)
+- [X] Launch mechanism without Chemacs: Alfred =--init-directory= entries (Lambert).
+- [X] =~/.emacs.doom= / =~/.emacs.spacemacs= stowed again (=28563e6=): one folding link each; runtime dirs stay
+  in the submodules under their own =.gitignore=. Lambert set both up and tested them.
+- [X] Doom framework tracks upstream =doomemacs/core=, not the fork (=709d466=); the fork had no commits of its own.
+- [X] Chemacs wiring: none left outside docs.
 **** Action Items
-1. [ ] Confirm =vanilla= is fully self-sufficient (no dependency on Doom/Chemacs).
-2. [ ] Decide launch mechanism for vanilla + purgatory without Chemacs (e.g. a
-   single default config + an explicit alternate-profile invocation).
-3. [ ] Remove the Spacemacs submodules (=dot-emacs.spacemacs=, =dot-spacemacs.d=)
-   from =.gitmodules= and the working tree.
-4. [ ] Remove the Doom submodules (=dot-emacs.doom=, =dot-doom.d=).
-5. [ ] Remove Chemacs wiring (=~/.emacs-profiles.el=, any stow/onetimesetup steps
-   that install it).
-6. [ ] Update the emacs-plus tap/install docs and any README "install emacs"
-   section to reflect the single vanilla config.
+1. [ ] =docs/CLAUDE.md= still describes Chemacs with Doom as primary (and an old TOML layout): rewrite its
+   Emacs section for vanilla + reference configs.
+2. [ ] Spacemacs writes =recentf.eld= into its checkout (untracked, not in upstream's =.gitignore=): add it to
+   that submodule's =.git/info/exclude= on each machine, or point =recentf-save-file= into =.cache/=.
 
-** Completed [18/18]
+** Completed [20/20]
+*** DONE Tap patch =emacs-mac-31.1-multi-tty.diff= fails on current HEAD  :bug:
+CLOSED: [2026-12-13 Sun]
+**** Context
+=brew upgrade --fetch-HEAD pkryger/emacsmacport-exp/emacs-mac-exp@31= failed at the patch stage on
+=HEAD-ecf4b0e= (=src/frame.c= hunk rejected), so Emacs couldn't be advanced to HEAD at all.
+**** Resolution (mission emacs-traffic-lights, 2026-12-12; closed in dotfiles-maintenance-20261213)
+The pinned =HEAD-3547928= also lacked jdtsmith's macOS 27 fixes (dead yellow/green title-bar buttons on a
+physical trackpad press; jdtsmith/emacs-mac#151), which live only on branch =emacs-mac-31=. That branch already
+contains the multi-tty change, so the tap patch double-applies there too. The fork
+https://github.com/LambertGreen/homebrew-emacsmacport-exp (=34291c9=) builds =emacs-mac-31= by default
+(=HOMEBREW_EMACS_MAC_31_BRANCH= overrides) and applies multi-tty/swallow-exceptions only on the legacy exp
+branch. The personal Brewfile uses it; greenbook runs =HEAD-d3e85a1= (31.1.50). The work Mac's move is its own
+open entry.
+*** DONE Retire Contexts on the personal Mac                            :cleanup:
+CLOSED: [2026-12-13 Sun]
+**** Context
+Mission mac-window-switching (2026-12-07): BetterCmdTab plus the Hammerspoon =Keyboard= module replaced
+Contexts (paid, last release Aug 2022). Lambert: retire after a few more days of use.
+**** Resolution (mission dotfiles-maintenance-20261213, 2026-12-13)
+- After 6 days on BetterCmdTab (Contexts not running): dropped =cask "contexts"= from the =laptop_personal_mac=
+  Brewfile and =brew uninstall --cask contexts= in the same session (app and Caskroom gone, no launch agent).
+  =just doctor-check-undeclared= doesn't list it.
+- Open follow-ups moved to "BetterCmdTab: capture its shortcuts; decide for the work Mac".
 *** DONE keychain 3 rejects WezTerm's agent symlink (login warning)       :bug:
 CLOSED: [2026-12-08 Tue]
 **** Context

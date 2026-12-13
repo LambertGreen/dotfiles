@@ -1,11 +1,10 @@
 # Ignore runtime and generated files that shouldn't be stowed
 \.DS_Store
 
-# Exclude entire doom installation (only stow the config in dot-doom.d)
-dot-emacs\.doom
-
-# Exclude spacemacs runtime files
-dot-emacs\.spacemacs
+# dot-emacs.doom and dot-emacs.spacemacs are stowed on purpose (2026-12-13): kept as
+# reference configs beside vanilla, launched with --init-directory. This package folds,
+# so each becomes one directory link and its runtime dirs (.local, elpa, eln-cache)
+# stay inside the submodule, where its own .gitignore covers them.
 
 # Exclude runtime directories from all emacs configs
 dot-emacs\.d/elpa
