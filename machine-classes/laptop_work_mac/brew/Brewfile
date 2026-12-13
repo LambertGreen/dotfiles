@@ -154,10 +154,8 @@ tap "homebrew/cask"
 # tap "homebrew/cask-fonts"  # DEPRECATED - fonts are now in homebrew/cask
 
 # Productivity & Utilities
-cask "alacritty"
 cask "anki"
 cask "beyond-compare"
-cask "browserosaurus"
 cask "caffeine"
 cask "contexts"
 cask "crossover"           # Run Windows apps/games via Wine + Rosetta (paid; trialing)
