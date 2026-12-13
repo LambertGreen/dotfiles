@@ -220,9 +220,8 @@ brew "jq"
 # GUI Applications - Productivity
 cask "alfred"
 cask "appcleaner"
-cask "bettercmdtab"         # window switcher on ⌘Tab (fuzzy /, per-window); trial as Contexts replacement 2026-12
+cask "bettercmdtab"         # window switcher on ⌘Tab (fuzzy /, per-window); replaced Contexts 2026-12
 cask "caffeine"
-cask "contexts"
 cask "cursorcerer"
 cask "grandperspective"
 cask "homerow"

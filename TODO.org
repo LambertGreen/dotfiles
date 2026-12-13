@@ -40,17 +40,14 @@ One brew-cleanup mission on =laptop_work_mac=, after =just git-sync=:
 3. WezTerm keychain fix: run the no-restart A/B from the Completed entry "keychain 3 rejects WezTerm's agent symlink".
 4. Alfred workflow: only after 1, and only once that submodule's outside changes are committed by Lambert.
 
-*** TODO Retire Contexts once BetterCmdTab has settled (personal Mac)    :design:
+*** TODO BetterCmdTab: capture its shortcuts; decide for the work Mac     :design:
 **** Context
-Mission mac-window-switching (2026-12-07): BetterCmdTab (cask, config stowed from
-=configs/bettercmdtab_osx=) plus the Hammerspoon =Keyboard= module replaced Contexts
-(paid, last release Aug 2022) for local window switching. Contexts isn't running.
-Lambert: retire after a few more days of use.
+BetterCmdTab replaced Contexts on the personal Mac (retired 2026-12-13, see Completed).
 **** Action Items
-- Remove =cask "contexts"= from =machine-classes/laptop_personal_mac/brew/Brewfile=; =trash ~/Applications/Contexts.app=.
 - BetterCmdTab keeps its *shortcuts* (⌘Tab, panel keys, ⌃⌘ tiling) in the =pro.bettercmdtab.BetterCmdTab=
   defaults plist, not in =config.json=, so they aren't in dotfiles. Decide: capture via onetimesetup, or accept defaults.
-- Work Mac: decide whether BetterCmdTab goes there too (=laptop_work_mac= Brewfile + stow).
+- Work Mac: decide whether BetterCmdTab goes there too (=laptop_work_mac= Brewfile + stow). That Brewfile still
+  declares =cask "contexts"=.
 
 *** TODO BetterCmdTab stay-open bugs: re-test, then file upstream           :bug:
 **** Context
@@ -490,7 +487,17 @@ this plan was captured; that bump is throwaway once Spacemacs is retired.
 6. [ ] Update the emacs-plus tap/install docs and any README "install emacs"
    section to reflect the single vanilla config.
 
-** Completed [18/18]
+** Completed [19/19]
+*** DONE Retire Contexts on the personal Mac                            :cleanup:
+CLOSED: [2026-12-13 Sun]
+**** Context
+Mission mac-window-switching (2026-12-07): BetterCmdTab plus the Hammerspoon =Keyboard= module replaced
+Contexts (paid, last release Aug 2022). Lambert: retire after a few more days of use.
+**** Resolution (mission dotfiles-maintenance-20261213, 2026-12-13)
+- After 6 days on BetterCmdTab (Contexts not running): dropped =cask "contexts"= from the =laptop_personal_mac=
+  Brewfile and =brew uninstall --cask contexts= in the same session (app and Caskroom gone, no launch agent).
+  =just doctor-check-undeclared= doesn't list it.
+- Open follow-ups moved to "BetterCmdTab: capture its shortcuts; decide for the work Mac".
 *** DONE keychain 3 rejects WezTerm's agent symlink (login warning)       :bug:
 CLOSED: [2026-12-08 Tue]
 **** Context
