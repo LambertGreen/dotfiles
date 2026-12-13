@@ -689,14 +689,19 @@ check-dev-prerequisites:
     echo "🔍 Checking development prerequisites..."
     ./devsetup/check-prerequisites.sh
 
-# Run unit tests (uses mocks, fast feedback)
+# Run the test suite; exits non-zero on any failure (pytest.ini sets a per-test timeout)
+[group('6-🧪-Dev-Testing')]
+test: test-unit
+
+# Run unit tests (uses mocks, fast feedback). The exit code is pytest's: a red
+# run must not look green to a caller (test-all keeps going on purpose).
 [group('6-🧪-Dev-Testing')]
 test-unit:
     #!/usr/bin/env bash
     set -euo pipefail
     echo "🧪 Running unit tests (mocked dependencies)..."
     eval "$(direnv export bash)"
-    python -m pytest tests/ -v || echo "⚠️  Some tests failed (expected during development)"
+    python -m pytest tests/ -v
 
 # Run functional tests (uses fake package managers)
 [group('6-🧪-Dev-Testing')]
