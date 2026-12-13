@@ -41,7 +41,7 @@ _check-windows-env:
 [default]
 default:
     @echo "🚀 New user? Start with: just configure → just bootstrap → just git-sync-submodules → just stow → just onetimesetup → just install"
-    @echo "🔄 Returning to a machine? just git-sync   (pull repo + submodules)  ·  just git-status"
+    @echo "🔄 Returning to a machine? just git-sync   (pull repo + submodules; --merge if diverged)  ·  just git-status"
     @echo ""
     @just --list
     @echo ""
@@ -117,10 +117,10 @@ _ensure-ssh-bootstrap:
         exit 1
     fi
 
-# Bring this machine current: pull the repo, then land submodules on their pins
+# Bring this machine current: pull the repo (--ff-only; --merge if diverged), then land submodules on their pins
 [group('2-🔗-Git')]
-git-sync: _ensure-ssh-bootstrap
-    @bash scripts/git/sync.sh
+git-sync *ARGS: _ensure-ssh-bootstrap
+    @bash scripts/git/sync.sh {{ ARGS }}
 
 # Land submodules on their pins without touching the parent repo
 [group('2-🔗-Git')]
