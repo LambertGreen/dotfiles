@@ -411,8 +411,11 @@ commit against the new dependency, using the formula's revision pin:
 HOMEBREW_EMACS_MAC_31_REVISION=<full-sha> \
 HOMEBREW_NO_INSTALL_CLEANUP=1 \
   arch -arm64 brew reinstall --build-from-source \
-  pkryger/emacsmacport-exp/emacs-mac-exp@31
+  <tap>/emacs-mac-exp@31
 #+end_src
+=<tap>= is =lambertgreen/emacsmacport-exp= on the personal Mac (fork, 2026-12-12)
+and =pkryger/emacsmacport-exp= elsewhere; the keg's =INSTALL_RECEIPT.json=
+(=.source.tap=) says which. The fork honours the same revision pin.
 Recover =<full-sha>= from =INSTALL_RECEIPT.json= in the current keg, or
 =git -C ~/Library/Caches/Homebrew/emacs-mac-exp@31--git rev-parse <short>=.
 **** Options to stop it recurring
@@ -438,10 +441,19 @@ patching file 'src/frame.c'
 **** Impact
 Emacs cannot be advanced to current HEAD at all — unrelated to the tree-sitter
 breakage, but it removed the obvious remedy for it.
-**** Action
-Upstream, not ours: https://github.com/pkryger/homebrew-emacsmacport-exp/issues
-Check whether it is already reported before filing. Until fixed, Emacs is
-effectively pinned to =HEAD-3547928=.
+**** Update 2026-12-12: fixed on the personal Mac via a fork
+The pinned =HEAD-3547928= also lacked jdtsmith's macOS 27 fixes (dead yellow/green
+title-bar buttons on a physical trackpad press; jdtsmith/emacs-mac#151), which
+live only on branch =emacs-mac-31=. =emacs-mac-31= already contains the multi-tty
+change, so the tap patch double-applies there too. The fork
+https://github.com/LambertGreen/homebrew-emacsmacport-exp (=34291c9=) builds
+=emacs-mac-31= by default (=HOMEBREW_EMACS_MAC_31_BRANCH= overrides) and applies
+multi-tty/swallow-exceptions only on the legacy exp branch. The personal Brewfile
+now uses it; greenbook runs =HEAD-d3e85a1= (31.1.50).
+**** Action (remaining)
+- Work Mac is still on =pkryger/emacsmacport-exp= and still pinned. If it is on
+  macOS 27 it has the same button bug: move its Brewfile to the fork too.
+- Optional: offer the fork's change upstream as a PR to pkryger.
 
 *** TODO Consolidate Emacs configs: retire Spacemacs + Doom + Chemacs, keep vanilla + purgatory :design:
 **** Context

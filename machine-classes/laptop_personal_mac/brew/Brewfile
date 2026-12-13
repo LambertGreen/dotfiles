@@ -4,7 +4,7 @@ tap "martido/graph"
 tap "mongodb/brew"
 tap "nikitabobko/tap"
 tap "nlohmann/json"
-tap "pkryger/emacsmacport-exp"
+tap "LambertGreen/emacsmacport-exp"
 
 # Core Development Tools
 brew "autoconf"
@@ -56,11 +56,10 @@ brew "rustup"
 brew "helix"
 brew "neovim"
 brew "tree-sitter"
-# Fresh install fails at HEAD: the tap's multi-tty patch (tap 889c16e) rejects
-# src/frame.c. Build a known-good commit instead (the work Mac's, 2026-12):
-#   HOMEBREW_EMACS_MAC_31_REVISION=3547928 brew install --HEAD <this formula> <args>
-# then move back to HEAD later with `just upgrade-emacs-mac-exp`.
-brew "pkryger/emacsmacport-exp/emacs-mac-exp@31", args:["HEAD", "with-optimization-flags", "with-arc", "with-modern-icon"]
+# Our fork of pkryger's tap: builds jdtsmith's emacs-mac-31 branch, which has the
+# macOS 27 fixes (traffic-light buttons, live resize, menus; jdtsmith/emacs-mac#151)
+# that pkryger's default emacs-mac-gnu_master_exp branch lacks. Same formula name.
+brew "LambertGreen/emacsmacport-exp/emacs-mac-exp@31", args:["HEAD", "with-optimization-flags", "with-arc", "with-modern-icon"]
 brew "neovim-qt"   # homebrew/core (Qt6, bottled); replaced the equalsraf tap's 2022 Qt5 build
 
 # Git & Version Control

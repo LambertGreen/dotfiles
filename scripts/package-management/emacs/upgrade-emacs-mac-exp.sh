@@ -18,8 +18,10 @@
 
 set -euo pipefail
 
-FORMULA="pkryger/emacsmacport-exp/emacs-mac-exp@31"
 SHORT="emacs-mac-exp@31"
+# Tap comes from the installed keg: LambertGreen/emacsmacport-exp on the personal
+# Mac (fork building emacs-mac-31), pkryger/emacsmacport-exp elsewhere.
+DEFAULT_TAP="pkryger/emacsmacport-exp"
 BACKUP_ROOT="${HOME}/.dotfiles/backups/emacs-mac-exp"
 KEEP_BACKUPS=3
 
@@ -69,6 +71,9 @@ linked_keg() {
 }
 
 CURRENT_KEG="$(linked_keg)"
+# (`brew info --installed <name>` ignores <name>, so read the keg's own receipt.)
+INSTALLED_TAP="$(jq -r '.source.tap // empty' "${CELLAR}/${CURRENT_KEG}/INSTALL_RECEIPT.json" 2>/dev/null || true)"
+FORMULA="${INSTALLED_TAP:-$DEFAULT_TAP}/${SHORT}"
 TIMESTAMP="$(date +%Y%m%d-%H%M%S)"
 BACKUP_DIR="${BACKUP_ROOT}/${CURRENT_KEG}-${TIMESTAMP}"
 
