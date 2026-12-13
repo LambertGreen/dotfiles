@@ -14,7 +14,8 @@ The dotfiles system has migrated from a category-based approach (CLI_EDITORS, CL
 - `deprecated/toml-package-management/` - Entire directory with old category-based TOML approach
 - Contains: package-definitions/*.toml files with category definitions
 
-**Status**: Already moved to deprecated/ directory. Safe to remove entirely.
+**Status**: Removed 2026-12-13. Last commit that has it: `aa531e8`
+(`git show aa531e8:deprecated/toml-package-management/<file>`).
 
 ## Migration Summary
 

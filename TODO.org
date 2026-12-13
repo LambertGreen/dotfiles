@@ -190,8 +190,9 @@ this cannot be a blind =rm -rf=:
 3. [ ] Resolve =ONETIMESETUP_PLAN.md= / =WINDOWS_REBUILD_ISSUES.md=: either
    finish porting =deprecated/setup*=, or rewrite those "Source:" references to
    point at a git SHA instead of a live path.
-4. [ ] Check =deprecated/toml-package-management/= (14 files) — no references
-   found outside =deprecated/= itself; likely a clean delete.
+4. [X] Delete =deprecated/toml-package-management/= (14 files). Done 2026-12-13 (mission
+   dotfiles-maintenance-20261213): only =docs/archive/DEPRECATED-CATEGORY-SYSTEM.md= referred to it;
+   it now cites =aa531e8=, the last commit with the folder.
 5. [ ] Update =machine-classes/desktop_work_win/README.md= before removing the
    scoop/pacman exports.
 6. [ ] Delete the remainder of =deprecated/=.
