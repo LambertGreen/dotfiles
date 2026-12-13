@@ -14,6 +14,7 @@
 	path = configs/emacs_common/dot-emacs.spacemacs
 	url = https://github.com/syl20bnr/spacemacs
 	branch = develop
+	ignore = untracked
 [submodule "configs/emacs_common/dot-emacs.d"]
 	path = configs/emacs_common/dot-emacs.d
 	url = git@github.com-personal:LambertGreen/dot-emacs-default.git

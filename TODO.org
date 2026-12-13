@@ -475,8 +475,10 @@ configs ("pretty nice to quickly check how things looked"), launched from Alfred
 **** Action Items
 1. [ ] =docs/CLAUDE.md= still describes Chemacs with Doom as primary (and an old TOML layout): rewrite its
    Emacs section for vanilla + reference configs.
-2. [ ] Spacemacs writes =recentf.eld= into its checkout (untracked, not in upstream's =.gitignore=): add it to
-   that submodule's =.git/info/exclude= on each machine, or point =recentf-save-file= into =.cache/=.
+2. [X] Spacemacs wrote =recentf.eld= into its checkout: Emacs 31's new default name, written before Spacemacs's
+   deferred =:init= redirects it to =.cache/recentf=; upstream's =.gitignore= only has =recentf=. Fixed 2026-12-13
+   with =ignore = untracked= on that submodule in =.gitmodules= (vendored, never edited here). Optional: PR
+   =/recentf.eld= to syl20bnr/spacemacs.
 
 ** Completed [20/20]
 *** DONE Tap patch =emacs-mac-31.1-multi-tty.diff= fails on current HEAD  :bug:
