@@ -277,6 +277,7 @@ cask "whatsapp"
 cask "claude"
 cask "claude-code"
 cask "docker-desktop"
+cask "dotnet-sdk"           # .NET SDK: Last Epoch save/game-file decoding tools (last-epoch-saves)
 cask "mongodb-compass"
 cask "odbc-manager"
 cask "pgadmin4"
