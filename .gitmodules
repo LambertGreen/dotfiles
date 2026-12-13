@@ -1,6 +1,6 @@
 [submodule "configs/emacs_common/dot-emacs.doom"]
 	path = configs/emacs_common/dot-emacs.doom
-	url = git@github.com-personal:LambertGreen/doomemacs.git
+	url = https://github.com/doomemacs/core
 	branch = master
 [submodule "configs/emacs_common/dot-doom.d"]
 	path = configs/emacs_common/dot-doom.d
