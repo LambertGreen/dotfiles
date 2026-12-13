@@ -20,7 +20,12 @@
 #             ai/retros/dotfiles-maintenance/.
 
 * TODOs
-** Open [0/25]
+** Open [0/22]
+
+*** TODO =zulu@8= installed but undeclared (personal Mac)                 :cleanup:
+=just doctor-check-undeclared= flags the =zulu@8= cask (Java 8) on greenbook, installed before 2026-12-13.
+Find what needed it (an old Java project or game tool?), then declare it with a comment or
+=brew uninstall --cask zulu@8=. (=dotnet-sdk= was declared 2026-12-13: Last Epoch file decoding.)
 
 *** TODO Drop Divvy on the work Mac too                                :cleanup:
 **** Context
@@ -86,25 +91,6 @@ Found in the 2026-10-19 work-Mac maintenance run. =brew upgrade --cask --greedy=
 cask finishes. Large downloads over VPN (Docker.dmg, Microsoft Word) look hung for an hour.
 **** Action Items
 - Give the child a pty (=script -q /dev/null …=) or pass =--verbose= so progress shows.
-
-*** TODO mas child that never starts leaves =just upgrade= waiting forever :design:
-**** Context
-2026-10-19 work-Mac run: the parent spawned the mas Terminal window, but no =.log= or =.status=
-file appeared and no child process existed. The parent waited ~2 days until killed, so no
-=upgrade-history.log= entry was written. Different from the fixed 0-byte mas log (=bcd5fdd=).
-**** Action Items
-- Time out the wait for a status file that never appears; fail that PM and continue.
-
-*** TODO Worktree runs: no venv, so =just update= uses system python      :design:
-**** Context
-In a git worktree there is no =.direnv= venv, so =just update= falls back to system python 3.9.
-Lower stakes since 2026-11-26: dotfiles missions run in the primary checkout, not worktrees.
-**** Action Items
-- Justfile: fall back to the primary checkout's venv, or document the =PATH= workaround.
-**** Done 2026-12-08 (mission dotfiles-maintenance-20261208)
-- The 3.9 import crash is fixed (=sudo_helper.py=, see Completed), so a 3.9 fallback now gets further.
-- =doctor-check-health= no longer reports CRITICAL "Not a git repository" in a worktree: =.git= may be
-  a file, and =git rev-parse --git-dir= confirms it (=tests/test_health_git_status.py=).
 
 *** TODO Install remaining missing packages via correct package managers :design:
 **** Context
@@ -274,21 +260,6 @@ The =pm_executor= one is arguably real: =execute_command= is called via
 =hasattr= duck-typing but is not declared on =PackageManager=, so only some PMs
 have it. Worth deciding whether it belongs on the base class.
 
-*** TODO Stale brew metadata: =openssl@1.1= and a =libtiff=/=webp= cycle :bug:
-**** Context
-=brew bundle check --verbose= emits two warnings unrelated to the Brewfile:
-#+begin_example
-Warning: 'openssl@1.1' formula is unreadable: No available formula with the name "openssl@1.1"
-Warning: Formulae dependency graph sorting found a circular dependency: libtiff, webp
-#+end_example
-=openssl@1.1= is long gone from homebrew-core, so something still references it.
-The cycle is stale dependency data in installed keg tabs.
-**** Fix
-Brew's own suggestion for the cycle:
-=brew uninstall --ignore-dependencies --force libtiff webp && brew install libtiff webp=.
-For openssl@1.1, find the referrer first — =brew uses --installed openssl@1.1=.
-Neither blocks anything today; both are noise on every =brew bundle check=.
-
 *** TODO =bing-wallpaper= resurrected by =just upgrade= (work)          :bug:
 **** Context
 =ea4e148= dropped the =bing-wallpaper= cask from
@@ -366,27 +337,6 @@ is no hard 10-minute ceiling on this machine.
 Run =just upgrade= with a >10m observation budget and check whether
 =~/.dotfiles/logs/upgrade-history.log= gains an =upgrade= entry. No entry is the
 defect signature.
-
-*** TODO =handlers= duplicated across =finicky_my= and =finicky_work=   :design:
-**** Context
-Finicky's config is a single sandboxed script with no =import=/=require=, so the
-=[include]= trick that keeps =git_common= DRY is unavailable. The shared
-=handlers= list is therefore copied into both variant packages, with a warning
-comment in each pointing at the other. Accepted knowingly (=fa1c6b4=).
-**** Why not one runtime-switched file (Lambert, 2026-12-02)
-Finicky 4 exposes only the hostname (=finicky.getSystemInfo()=) to tell machines
-apart: no env, no file reads. A single file would have to name the work Mac's
-hostname in this public repo. Duplication is the accepted price for not exposing it.
-**** Revisit when
-The handler list grows beyond a few rules, or the two copies drift. Possible
-escapes: generate both files from one source at stow time, or add a =just=
-recipe that diffs the =handlers= blocks and fails if they disagree.
-**** Related
-=finicky_my= currently has no routing effect — its default and both handlers all
-point at Chrome Beta. That is correct, not a gap: a personal machine hosts only
-one browsing context, so there is nothing to route. It is the natural home for
-genuinely personal rules though (the original shared config carried a
-commented-out =x.com= → =xcancel.com= rewrite).
 
 *** TODO =emacs-mac-exp@31= breaks when a dependency's dylib bumps      :design:
 **** What happened (2026-09-01)
@@ -480,7 +430,16 @@ configs ("pretty nice to quickly check how things looked"), launched from Alfred
    with =ignore = untracked= on that submodule in =.gitmodules= (vendored, never edited here). Optional: PR
    =/recentf.eld= to syl20bnr/spacemacs.
 
-** Completed [20/20]
+** Completed [21/21]
+*** DONE mas child that never starts leaves =just upgrade= waiting forever :design:
+CLOSED: [2026-12-13 Sun]
+**** Context
+2026-10-19 work-Mac run: the parent spawned the mas Terminal window, but no =.log= or =.status= file appeared
+and no child process existed. The parent waited ~2 days until killed.
+**** Resolution
+Fixed 2026-11-01 in =5198082= (found still open in mission dotfiles-maintenance-20261213): the spawn pre-writes
+a =spawned= status, and a child that hasn't started within =SPAWN_START_TIMEOUT_SECS= is reported as an error
+instead of waited on. Tests: =tests/test_tracked_spawn.py::TestNeverStarted=.
 *** DONE Tap patch =emacs-mac-31.1-multi-tty.diff= fails on current HEAD  :bug:
 CLOSED: [2026-12-13 Sun]
 **** Context
