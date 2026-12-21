@@ -20,12 +20,7 @@
 #             ai/retros/dotfiles-maintenance/.
 
 * TODOs
-** Open [0/21]
-
-*** TODO =zulu@8= installed but undeclared (personal Mac)                 :cleanup:
-=just doctor-check-undeclared= flags the =zulu@8= cask (Java 8) on greenbook, installed before 2026-12-13.
-Find what needed it (an old Java project or game tool?), then declare it with a comment or
-=brew uninstall --cask zulu@8=. (=dotnet-sdk= was declared 2026-12-13: Last Epoch file decoding.)
+** Open [0/20]
 
 *** TODO Drop Divvy on the work Mac too                                :cleanup:
 **** Context
@@ -407,7 +402,13 @@ Mac has the Brewfile line but not the font.
 2. Check: =just doctor-check-undeclared= has no new entries; a fresh Emacs frame shows mode-line icons, not boxes.
    No Emacs config change needed: =init-ui= calls =nerd-icons-set-font= at load (dot-emacs-default =90596a0=).
 
-** Completed [22/22]
+** Completed [23/23]
+*** DONE =zulu@8= installed but undeclared (personal Mac)                 :cleanup:
+CLOSED: [2026-12-21]
+Fix (mission dotfiles-maintenance-20261221): =brew uninstall --cask zulu@8= (Lambert, sudo in-pane). It had
+already been decided: dropped with jd-gui in =86f513b= (2026-12-01, m5-mac-finish D4), but the M5 setup had
+installed it that morning from the old Brewfile. =doctor-check-undeclared= now reports everything declared;
+=/Library/Java/JavaVirtualMachines= is empty. Pattern: see the bing-wallpaper entry's "Second instance".
 *** DONE Emacs configs: vanilla primary, Doom + Spacemacs kept as reference :design:
 CLOSED: [2026-12-21]
 Fix (mission dotfiles-maintenance-20261221): =docs/CLAUDE.md= Emacs passages rewritten for vanilla primary +
