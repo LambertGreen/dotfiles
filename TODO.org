@@ -20,7 +20,7 @@
 #             ai/retros/dotfiles-maintenance/.
 
 * TODOs
-** Open [0/22]
+** Open [0/21]
 
 *** TODO =zulu@8= installed but undeclared (personal Mac)                 :cleanup:
 =just doctor-check-undeclared= flags the =zulu@8= cask (Java 8) on greenbook, installed before 2026-12-13.
@@ -92,27 +92,6 @@ cask finishes. Large downloads over VPN (Docker.dmg, Microsoft Word) look hung f
 **** Action Items
 - Give the child a pty (=script -q /dev/null …=) or pass =--verbose= so progress shows.
 
-*** TODO Install remaining missing packages via correct package managers :design:
-**** Context
-After implementing pip package manager support, several packages still fail health checks.
-**** Missing Windows packages by package manager:
-***** Chocolatey packages (11 packages):
-- black, btop, cloc, cowsay, firefox, fortune, helix, pandoc, ruby, shellcheck
-- trash → choco install recycle-bin
-***** Scoop packages (3 packages):
-- nodejs → provides npm automatically
-- cmake
-- rust → scoop install rustup → provides cargo automatically
-***** Missing/No Windows Support (4 packages):
-- cargo - comes with rustup (Scoop)
-- npm - comes with nodejs (Scoop)
-- isort - no Windows TOML entry
-- rust-analyzer - no Windows TOML entry
-**** Action Items:
-1. Test package installation through Windows package managers
-2. Update any packages that fail to install
-3. Add missing TOML entries for isort/rust-analyzer if needed
-
 *** TODO Wire npm into Windows machine classes                          :design:
 **** Context
 The =npm= package manager is fully implemented (=src/dotfiles_pm/pms/npm.py=) and works on macOS, Linux, and WSL where machine classes have an =npm/packages.txt=. Windows machine classes do not yet wire npm in. (The legacy =package-management-config.sh= referenced by the original TODO no longer exists; the project migrated to Python-based PM modules in =src/dotfiles_pm/pms/=.)
@@ -121,7 +100,7 @@ The =npm= package manager is fully implemented (=src/dotfiles_pm/pms/npm.py=) an
 - [X] macOS, Ubuntu, Arch, WSL machine classes have =npm/packages.txt=
 - [ ] No =npm/= directory in any of: =desktop_work_win=, =desktop_gaming_win=, =server_dev_win_hammerhead=, =vm_dev_windows_arm64=
 **** Implementation
-- Add =npm/packages.txt= to each Windows machine class (depends on =nodejs= via scoop — see "Install remaining missing packages" TODO)
+- Add =npm/packages.txt= to each Windows machine class (depends on =nodejs= via scoop; a Windows =just doctor= run lists what else is missing)
 - Test through MSYS2 environment
 
 *** TODO Wire cargo into machine classes                                :design:
