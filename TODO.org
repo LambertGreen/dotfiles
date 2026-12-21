@@ -20,7 +20,7 @@
 #             ai/retros/dotfiles-maintenance/.
 
 * TODOs
-** Open [0/21]
+** Open [0/22]
 
 *** TODO =zulu@8= installed but undeclared (personal Mac)                 :cleanup:
 =just doctor-check-undeclared= flags the =zulu@8= cask (Java 8) on greenbook, installed before 2026-12-13.
@@ -408,6 +408,17 @@ as-is because =--adopt= would overwrite live settings.
 2. VS Code: =diff= the live =~/Library/Application Support/Code/User/settings.json= (and the other file stow
    names) against =configs/vscode_osx=; keep what the work Mac needs, then replace the real file with the link.
 3. =just stow-check= exits 0 when done.
+
+*** TODO Work Mac: install =font-symbols-only-nerd-font= (mode-line icons)  :cleanup:
+**** Context
+Mission emacs-vanilla-warnings-icons (2026-12-17): the vanilla config's doom-modeline icons render as tofu
+boxes without Symbols Nerd Font (macOS fallback doesn't cover the SPUA-A Material Design range). =d24f476=
+declared =cask "font-symbols-only-nerd-font"= in both Mac Brewfiles and installed it on greenbook; the work
+Mac has the Brewfile line but not the font.
+**** Handoff for the work Mac's Council (mission dotfiles-maintenance-20261221, 2026-12-21)
+1. After =just git-sync=: =brew install --cask font-symbols-only-nerd-font= (or =brew bundle= on the class Brewfile).
+2. Check: =just doctor-check-undeclared= has no new entries; a fresh Emacs frame shows mode-line icons, not boxes.
+   No Emacs config change needed: =init-ui= calls =nerd-icons-set-font= at load (dot-emacs-default =90596a0=).
 
 ** Completed [22/22]
 *** DONE Emacs configs: vanilla primary, Doom + Spacemacs kept as reference :design:
