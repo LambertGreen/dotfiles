@@ -97,7 +97,7 @@ just show-logs-last         # View most recent operation log
 - Uses **GNU Stow** for symlinking dotfiles to home directory
 - Each config directory has its own `.stowrc` with `--dotfiles` and `--target=~` flags
 - Configurations are organized by application/tool in separate directories
-- Multiple Emacs configurations supported via Chemacs 2 (Doom, Spacemacs, custom)
+- Emacs: our own vanilla config is primary; Doom and Spacemacs are kept as reference configs (see Primary Editor below)
 
 ### Unified Package Management
 - **Single interface** for multiple package managers per platform:
@@ -246,12 +246,16 @@ git submodule update --init --recursive
 ## Development Environment Setup
 
 ### Primary Editor: Emacs
-- Multiple configurations via Chemacs 2: Doom Emacs (primary), Spacemacs, custom
-- Doom Emacs health check: `doom doctor`
-- Configuration locations:
-  - Doom: `~/.emacs.doom/`
-  - Custom: `~/.emacs.default/`
-  - Chemacs profiles: `~/.emacs-profiles.el`
+- Primary: our own vanilla config (Doom-inspired, elpaca), `~/.emacs.d` → `configs/emacs_common/dot-emacs.d`
+  (a submodule, `LambertGreen/dot-emacs-default`). Plain `emacs` starts it.
+- Reference configs, kept to compare how things look, launched side by side with
+  `emacs --init-directory <dir>` (Alfred has entries for each):
+  - Doom: `~/.emacs.doom` (framework submodule, upstream `doomemacs/core`), user config `configs/emacs_common/dot-doom.d`
+  - Spacemacs: `~/.emacs.spacemacs` (framework submodule), user config `configs/emacs_common/dot-spacemacs.d`
+  - Purgatory: `~/.emacs.purgatory`
+- No Chemacs: `--init-directory` (Emacs 29+) replaced it; there is no `~/.emacs-profiles.el`.
+- Emacs binary on macOS: `emacs-mac-exp@31` (Homebrew, built from the LambertGreen tap fork on the personal Mac).
+  `just doctor-check-health` runs it, so a broken dylib link shows there.
 
 ### Terminal Setup
 - Primary terminal: WezTerm (cross-platform)
@@ -274,7 +278,7 @@ git submodule update --init --recursive
 - Git configs: `configs/git_common/dot-common.gitconfig`, `configs/git_*/dot-gitconfig` (platform-specific). `core.fsmonitor` is never set in dotfiles: it's per repo, set by the repo's own setup (e.g. the work machine's `~/dev/work/setup`). `just doctor-check-fsmonitor` warns if it goes global.
 - Claude Code settings: `configs/ai_claude_my/` (personal) or `configs/ai_claude_work/` (work) provide `~/.claude/settings.json`, one per machine class. Claude Code writes through the symlink, so drift shows as `git diff`. `just doctor-check-claude-settings` warns if it isn't stowed.
 - Tmux: `configs/common/tmux/dot-tmux.conf` with theme system
-- Editor configs: `configs/common/emacs/dot-doom.d/`, `configs/common/nvim/dot-config/nvim-*/`
+- Editor configs: `configs/emacs_common/` (`dot-emacs.d` primary; Doom/Spacemacs reference), `configs/nvim_common/dot-config/nvim*/`
 
 ### System Maintenance
 - Main justfile: `justfile` (project root)

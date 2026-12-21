@@ -20,7 +20,7 @@
 #             ai/retros/dotfiles-maintenance/.
 
 * TODOs
-** Open [0/22]
+** Open [0/21]
 
 *** TODO =zulu@8= installed but undeclared (personal Mac)                 :cleanup:
 =just doctor-check-undeclared= flags the =zulu@8= cask (Java 8) on greenbook, installed before 2026-12-13.
@@ -409,7 +409,12 @@ as-is because =--adopt= would overwrite live settings.
    names) against =configs/vscode_osx=; keep what the work Mac needs, then replace the real file with the link.
 3. =just stow-check= exits 0 when done.
 
-*** TODO Emacs configs: vanilla primary, Doom + Spacemacs kept as reference :design:
+** Completed [22/22]
+*** DONE Emacs configs: vanilla primary, Doom + Spacemacs kept as reference :design:
+CLOSED: [2026-12-21]
+Fix (mission dotfiles-maintenance-20261221): =docs/CLAUDE.md= Emacs passages rewritten for vanilla primary +
+Doom/Spacemacs/Purgatory reference configs via =--init-directory=, current =configs/emacs_common/= paths, no Chemacs.
+The rest of that doc (TOML layout, =sys_maintenance_*=, =configs/common/=) is still stale: out of this entry's scope.
 **** Context
 =vanilla= (=~/.emacs.d=) is the primary config: our own, Doom-inspired. Lambert first planned to retire Doom,
 Spacemacs and Chemacs, then on 2026-12-13 chose to *keep* Doom and Spacemacs side by side as reference
@@ -423,14 +428,12 @@ configs ("pretty nice to quickly check how things looked"), launched from Alfred
 - [X] Doom framework tracks upstream =doomemacs/core=, not the fork (=709d466=); the fork had no commits of its own.
 - [X] Chemacs wiring: none left outside docs.
 **** Action Items
-1. [ ] =docs/CLAUDE.md= still describes Chemacs with Doom as primary (and an old TOML layout): rewrite its
-   Emacs section for vanilla + reference configs.
+1. [X] =docs/CLAUDE.md= Emacs section rewritten (2026-12-21).
 2. [X] Spacemacs wrote =recentf.eld= into its checkout: Emacs 31's new default name, written before Spacemacs's
    deferred =:init= redirects it to =.cache/recentf=; upstream's =.gitignore= only has =recentf=. Fixed 2026-12-13
    with =ignore = untracked= on that submodule in =.gitmodules= (vendored, never edited here). Optional: PR
-   =/recentf.eld= to syl20bnr/spacemacs.
+   =/recentf.eld= to syl20bnr/spacemacs (Lambert's to send, like the smartparens one).
 
-** Completed [21/21]
 *** DONE mas child that never starts leaves =just upgrade= waiting forever :design:
 CLOSED: [2026-12-13 Sun]
 **** Context
