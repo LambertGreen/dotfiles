@@ -276,6 +276,10 @@ casks by default) ran its sudo pkg installer and brought back
 - [ ] Generalize: dropping a package from a Brewfile should also uninstall it, or
   the upgrade path should skip undeclared packages — otherwise every removal
   can come back the same way
+**** Second instance (2026-12-21, greenbook)
+=zulu@8= was dropped from =laptop_personal_mac= in =86f513b= (2026-12-01, with jd-gui) the same day the M5
+setup had installed it, and was still installed on 2026-12-21. Same root cause as bing-wallpaper: dropping a
+Brewfile line is not an uninstall. =doctor-check-undeclared= caught both; nothing acted on it automatically.
 
 *** TODO Unattended runs stall forever on sudo-requiring casks          :design:
 **** Context
@@ -298,6 +302,10 @@ a Mac. The work machine has no equivalent (no karabiner cask).
 =karabiner-elements= is retired from laptop_personal_mac (Caps->Ctrl is now the OS
 modifier mapping in onetimesetup_osx; remaps live in Hammerspoon). Re-check whether
 any remaining cask still needs root before closing this item.
+**** Update 2026-12-21 (mission dotfiles-maintenance-20261221)
+Re-checked on greenbook: still open. Installed casks whose uninstall runs =pkgutil= (root), from each
+=Caskroom/*/.metadata/INSTALL_RECEIPT.json=: docker-desktop, virtualbox, xquartz, basictex, osquery,
+google-drive, dotnet-sdk, odbc-manager. Any of them can stall an unattended =brew upgrade --cask=.
 
 *** TODO Decide whether the =dot-zshrc= injection zone should be tracked :design:
 **** Context
