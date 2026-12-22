@@ -20,7 +20,7 @@
 #             ai/retros/dotfiles-maintenance/.
 
 * TODOs
-** Open [0/21]
+** Open [0/22]
 
 *** TODO Drop Divvy on the work Mac too                                :cleanup:
 **** Context
@@ -416,6 +416,25 @@ After =just git-sync= there, =~/.config/duti= is a dangling folder link into the
    and Surfingkeys, if they aren't already on.
 4. If =just apply-file-associations= ever prints ❌ there: macOS 27.2 asks for confirmation before changing a handler.
    Accept the dialog and re-run.
+
+*** TODO Emacs transparency drops when the app loses focus (emacs-mac build) :design:
+**** Context
+Mission emacs-transparency (2026-12-22). =M-x lgreen/transparency= (=alpha-background=, text stays opaque) is back
+and works on greenbook (emacs-mac-31 HEAD-d3e85a1); no rebuild was needed. The legacy =lgreen/set-frame-transparency=
+and =lgreen/set-background-transparency= stay for other builds and platforms.
+The jank: =src/macappkit.m= makes each window's contentView an =NSVisualEffectView= with the default
+=state= (FollowsWindowActiveState), so an unfocused window shows the opaque grey inactive material and the
+backdrop vanishes. That view also makes the blur (Lambert likes it). The old =emacs-mac-gnu_master_exp=
+branch has the same view, so this is not a regression. Deferred by Lambert ("another time").
+**** Options (when picked up)
+1. A tap-fork patch, on by default: =visualEffectView.state = NSVisualEffectStateActive= (keeps the blur when unfocused).
+2. In the same patch, expose the blur preset as a frame parameter (e.g. =mac-blur-material=) plus a
+   =lgreen/transparency-material= command. Public API has no blur radius, only material presets.
+3. A numeric radius needs the private =CGSSetWindowBackgroundBlurRadius= (what Ghostty, kitty and iTerm2 use). Fallback only.
+Test in a separate =emacs -Q= with a bright backdrop frame (the mission's probe is in its retro), back up the keg, then rebuild.
+**** Work Mac
+Its build may differ (pkryger tap until it moves to the fork). After =just git-sync=, check that =M-x lgreen/transparency= gives
+background-only transparency. If it fades the text too, that build ignores =alpha-background=: use the fork.
 
 ** Completed [23/23]
 *** DONE =zulu@8= installed but undeclared (personal Mac)                 :cleanup:
