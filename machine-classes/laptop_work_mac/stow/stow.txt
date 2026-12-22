@@ -56,7 +56,7 @@ finicky_work
 gnupg_osx
 Xresources_osx
 osx_common
-duti_osx
+duti_work
 alacritty_osx
 raycast_osx
 skhd

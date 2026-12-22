@@ -1,4 +1,10 @@
-# duti defaults for Lambert's macOS machines
+# duti defaults for Lambert's WORK macOS machines (laptop_work_mac)
+#
+# One package per machine class, like finicky_my / finicky_work:
+#   configs/duti_work → work Macs   (this file)
+#   configs/duti_my   → personal Macs
+# Keep the two files in step: a rule that isn't about the Chrome lanes goes in both.
+# Chrome lanes: on work Macs Google Chrome = work profile, Chrome Beta = personal.
 #
 # Format: <bundle-id> <UTI-or-extension> <role>
 # Roles: viewer | editor | all | none
@@ -20,4 +26,5 @@
 # switch into Emacs authoring UI. Chrome + Markdown Viewer extension does this.
 # Emacs is still the correct home for authoring — this only affects the
 # double-click / `open` path.
+# Work Macs: Google Chrome (work profile).
 com.google.Chrome  .md  all

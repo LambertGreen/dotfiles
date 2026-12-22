@@ -1,0 +1,31 @@
+# duti defaults for Lambert's PERSONAL macOS machines (laptop_personal_mac)
+#
+# One package per machine class, like finicky_my / finicky_work:
+#   configs/duti_my   → personal Macs (this file)
+#   configs/duti_work → work Macs
+# Keep the two files in step: a rule that isn't about the Chrome lanes goes in both.
+# Chrome lanes: on personal Macs Chrome Beta = personal profile (primary: it has
+# the extensions); Google Chrome stable = a test account, often no profile at all.
+#
+# Format: <bundle-id> <UTI-or-extension> <role>
+# Roles: viewer | editor | all | none
+#
+# Apply with:  just apply-file-associations
+# Or directly: duti ~/.config/duti/defaults.duti
+#
+# Philosophy (from retros/decisions/2026-07-23-app-strategy-macdown-and-general-tools.md):
+#   Rendering / passive viewing → general host (Chrome, Preview).
+#   Editing / annotating       → programmable substrate (Emacs).
+#
+# This file is intentionally sparse. We only codify what has been explicitly
+# decided. http/https/public.html belong to Finicky (onetimesetup
+# macos_default_browser), and finicky_my already routes them to Chrome Beta.
+
+# ─── Markdown: Chrome Beta (with Markdown Viewer extension) ─────────────────
+# Retro decision (2026-07-23): `.md` should render immediately without a context
+# switch into Emacs authoring UI. Chrome + Markdown Viewer extension does this.
+# Emacs is still the correct home for authoring — this only affects the
+# double-click / `open` path.
+# Personal Macs: Chrome Beta (Lambert 2026-12-21). Markdown Viewer needs
+# "Allow access to file URLs" switched on by hand (ONETIMESETUP_PLAN.md §6a).
+com.google.Chrome.beta  .md  all

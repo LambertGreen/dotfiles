@@ -40,7 +40,7 @@ finicky_my
 gnupg_osx
 Xresources_osx
 osx_common
-duti_osx
+duti_my
 
 # AI tool configs
 # ~/.claude is one folder link into ai_claude_my (CLAUDE.md included), so ai_claude

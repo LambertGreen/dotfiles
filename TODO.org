@@ -20,7 +20,7 @@
 #             ai/retros/dotfiles-maintenance/.
 
 * TODOs
-** Open [0/20]
+** Open [0/21]
 
 *** TODO Drop Divvy on the work Mac too                                :cleanup:
 **** Context
@@ -401,6 +401,21 @@ Mac has the Brewfile line but not the font.
 1. After =just git-sync=: =brew install --cask font-symbols-only-nerd-font= (or =brew bundle= on the class Brewfile).
 2. Check: =just doctor-check-undeclared= has no new entries; a fresh Emacs frame shows mode-line icons, not boxes.
    No Emacs config change needed: =init-ui= calls =nerd-icons-set-font= at load (dot-emacs-default =90596a0=).
+
+*** TODO Work Mac: restow duti after the =duti_osx= → =duti_work= split   :cleanup:
+**** Context
+Mission duti-split-personal-beta (2026-12-21): duti config split per machine class, like finicky.
+=configs/duti_osx= was renamed (git mv) to =configs/duti_work=, with the same rule (=com.google.Chrome .md all=).
+=configs/duti_my= maps =.md= to Chrome Beta. The work Mac's =.md= mapping does not change.
+After =just git-sync= there, =~/.config/duti= is a dangling folder link into the deleted =duti_osx=.
+**** Handoff for the work Mac's Council
+1. After =just git-sync=: =trash ~/.config/duti= (the dangling link only), then =just stow=.
+2. Check: =readlink ~/.config/duti= ends in =configs/duti_work/dot-config/duti=; =just stow-check= is clean;
+   =just doctor-check-file-associations= says in sync; =duti -x md= is still =com.google.Chrome=.
+3. Hand step (ONETIMESETUP_PLAN.md §6a): in Chrome, turn on "Allow access to file URLs" for Markdown Viewer
+   and Surfingkeys, if they aren't already on.
+4. If =just apply-file-associations= ever prints ❌ there: macOS 27.2 asks for confirmation before changing a handler.
+   Accept the dialog and re-run.
 
 ** Completed [23/23]
 *** DONE =zulu@8= installed but undeclared (personal Mac)                 :cleanup:
