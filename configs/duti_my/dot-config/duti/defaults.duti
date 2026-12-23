@@ -29,3 +29,12 @@
 # Personal Macs: Chrome Beta (Lambert 2026-12-21). Markdown Viewer needs
 # "Allow access to file URLs" switched on by hand (ONETIMESETUP_PLAN.md §6a).
 com.google.Chrome.beta  .md  all
+
+# ─── PDF: deliberately NOT pinned (follows the macOS default, Preview) ─────
+# Decision (Lambert 2026-12-23, mission pdf-default-app): no `.pdf` rule.
+# Preview wins on scanned PDFs: Live Text makes image-only pages searchable,
+# while Chrome's viewer and Surfingkeys' pdf.js find nothing (tested on the
+# TIS-100 Reference Manual, a 14-page scan with no text layer).
+# Not pinned so a future macOS PDF handler isn't silently overridden.
+# Other apps on demand: Alfred → file result → → (File Actions) → Open With
+# (Chrome Beta for a quick tab, Emacs pdf-tools for annotation / deep work).

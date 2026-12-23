@@ -20,7 +20,7 @@
 #             ai/retros/dotfiles-maintenance/.
 
 * TODOs
-** Open [0/22]
+** Open [0/23]
 
 *** TODO Drop Divvy on the work Mac too                                :cleanup:
 **** Context
@@ -435,6 +435,12 @@ Test in a separate =emacs -Q= with a bright backdrop frame (the mission's probe 
 **** Work Mac
 Its build may differ (pkryger tap until it moves to the fork). After =just git-sync=, check that =M-x lgreen/transparency= gives
 background-only transparency. If it fades the text too, that build ignores =alpha-background=: use the fork.
+
+*** TODO pdf-tools =epdfinfo= not built on greenbook                    :cleanup:
+Mission pdf-default-app (2026-12-23): =init-utils.el= wires =pdf-tools= (=:magic "%PDF"=), but
+=~/.emacs.d/elpaca/builds/pdf-tools/server/= has no =epdfinfo= binary, so the first PDF opened in Emacs
+prompts to compile it (poppler is in the personal Brewfile). Build it once (=M-x pdf-tools-install=) and
+confirm a PDF renders in =pdf-view-mode=. PDFs otherwise stay on Preview (see =configs/duti_my= header).
 
 ** Completed [23/23]
 *** DONE =zulu@8= installed but undeclared (personal Mac)                 :cleanup:
