@@ -20,7 +20,18 @@
 #             ai/retros/dotfiles-maintenance/.
 
 * TODOs
-** Open [0/23]
+** Open [0/24]
+
+*** TODO Gate script-written Org tables with =org-align-tables --check=  :design:
+**** Context
+Mission emacs-valign-tables (2026-12-24): =org-align-tables= (=configs/emacs_common/dot-local/bin=)
+runs as a Claude Code PostToolUse hook, so Org tables an agent writes with Write/Edit get aligned
+as plain Emacs would. Files a script writes through Bash (e.g. tis100's =just puzzles=) never pass
+that hook; tis100's generator was fixed at the source instead.
+**** Action Items
+- Decide whether repos that generate .org files want a pre-commit hook running
+  =org-align-tables --check= on staged =*.org= (it exits 1 and changes nothing), or whether
+  fixing each generator at the source is enough.
 
 *** TODO Drop Divvy on the work Mac too                                :cleanup:
 **** Context
@@ -118,8 +129,8 @@ The =cargo= package manager is fully implemented (=src/dotfiles_pm/pms/cargo.py=
 generating **41 open Dependabot alerts** (13 high, 25 medium, 3 low) on the
 default branch — every single one from three dead pip export files:
 
-| 19 alerts | =deprecated/legacy-exports/python/MacbookAir/requirements.txt= |
-| 16 alerts | =deprecated/legacy-exports/python/MacBookPro/requirements.txt= |
+| 19 alerts | =deprecated/legacy-exports/python/MacbookAir/requirements.txt=          |
+| 16 alerts | =deprecated/legacy-exports/python/MacBookPro/requirements.txt=          |
 | 6 alerts  | =deprecated/legacy-exports/python/CentOS7_dev_machine/requirements.txt= |
 
 The live =requirements.txt= has **zero** alerts. Those files were retired
