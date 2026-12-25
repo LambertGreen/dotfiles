@@ -86,8 +86,7 @@ brew "make"
 brew "markdown"
 brew "mas"
 brew "maven"
-brew "microsoft/mssql-release/mssql-tools"
-brew "microsoft/mssql-release/mssql-tools18"
+brew "microsoft/mssql-release/mssql-tools18"  # v18 only; v17 mssql-tools dropped 2026-12-13 (same sqlcmd/bcp link names)
 brew "mono"
 brew "msmtp"
 brew "mu"
@@ -112,7 +111,7 @@ brew "pstree"
 brew "pyenv"
 brew "pyenv-virtualenv"
 # brew "pyright"  # Let editors manage Python language servers
-brew "python"  # Latest stable Python 3.x - use pyenv for project-specific versions
+brew "python@3.15"  # Latest stable, pinned: bare "python" is on the org HOMEBREW_FORBIDDEN_FORMULAE list (bump on new minor). Use pyenv for project-specific versions
 brew "qemu"
 brew "qt@5"
 brew "rbenv"
@@ -154,10 +153,8 @@ tap "homebrew/cask"
 # tap "homebrew/cask-fonts"  # DEPRECATED - fonts are now in homebrew/cask
 
 # Productivity & Utilities
-cask "alacritty"
 cask "anki"
 cask "beyond-compare"
-cask "browserosaurus"
 cask "caffeine"
 cask "contexts"
 cask "crossover"           # Run Windows apps/games via Wine + Rosetta (paid; trialing)
