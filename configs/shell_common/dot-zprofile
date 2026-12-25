@@ -153,3 +153,8 @@ if command -v lgreen_onetimesetup_check_done >/dev/null 2>&1; then
         echo ""
     fi
 fi
+
+# Markers kept so the Codex installer sees itself as installed; the body is
+# empty on purpose: dot-zshrc.user already front-loads ~/.local/bin.
+# >>> Codex installer >>>
+# <<< Codex installer <<<
