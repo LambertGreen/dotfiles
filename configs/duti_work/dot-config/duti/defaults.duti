@@ -1,4 +1,10 @@
-# duti defaults for Lambert's macOS machines
+# duti defaults for Lambert's WORK macOS machines (laptop_work_mac)
+#
+# One package per machine class, like finicky_my / finicky_work:
+#   configs/duti_work → work Macs   (this file)
+#   configs/duti_my   → personal Macs
+# Keep the two files in step: a rule that isn't about the Chrome lanes goes in both.
+# Chrome lanes: on work Macs Google Chrome = work profile, Chrome Beta = personal.
 #
 # Format: <bundle-id> <UTI-or-extension> <role>
 # Roles: viewer | editor | all | none
@@ -20,4 +26,14 @@
 # switch into Emacs authoring UI. Chrome + Markdown Viewer extension does this.
 # Emacs is still the correct home for authoring — this only affects the
 # double-click / `open` path.
+# Work Macs: Google Chrome (work profile).
 com.google.Chrome  .md  all
+
+# ─── PDF: deliberately NOT pinned (follows the macOS default, Preview) ─────
+# Decision (Lambert 2026-12-23, mission pdf-default-app): no `.pdf` rule.
+# Preview wins on scanned PDFs: Live Text makes image-only pages searchable,
+# while Chrome's viewer and Surfingkeys' pdf.js find nothing (tested on the
+# TIS-100 Reference Manual, a 14-page scan with no text layer).
+# Not pinned so a future macOS PDF handler isn't silently overridden.
+# Other apps on demand: Alfred → file result → → (File Actions) → Open With
+# (Chrome for a quick tab, Emacs pdf-tools for annotation / deep work).

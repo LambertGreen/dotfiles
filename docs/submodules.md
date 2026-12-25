@@ -25,7 +25,8 @@ looks stale, you wanted `git-sync`.
 
 | Command | What it does |
 |---------|--------------|
-| `just git-sync` | **The daily driver.** Fast-forwards the parent repo, lands every submodule on its pin, re-asserts SSH permissions, and tells you what moved and what needs a reload. |
+| `just git-sync` | **The daily driver.** Fast-forwards the parent repo, lands every submodule on its pin, re-asserts SSH permissions, and tells you what moved and what needs a reload. Refuses (exit 1) if the branch is ahead *and* behind origin: never a surprise merge. |
+| `just git-sync --merge` | Opt-in for that diverged case: fetches, merges `@{u}` (signed, per `commit.gpgsign`), then lands submodules on the merged pins. Uncommitted edits are kept; git refuses, changing nothing, if the merge would touch one. A conflict stops in merge state with resolve/abort instructions, never auto-resolved. Never pushes: follow with `just git-push`. |
 | `just git-sync-submodules` | Submodules only; leaves the parent repo alone. Also the setup-flow step (aliased as `sync-submodules`). |
 | `just git-update-submodules` | Producer direction: advance each submodule to its branch tip so you can commit new pins (aliased as `update-submodules`). |
 | `just git-bump-pins` | Record moved submodules as new pins. **Refuses** to pin an unpublished commit. Takes `--yes` to skip the prompt. |

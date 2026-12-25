@@ -9,6 +9,7 @@
 //     Finicky's config is a single sandboxed script with no import/require, so
 //     unlike gitconfig there is no [include] to factor the shared part into.
 //     Change a handler here → change it there too.
+//     Why two files, and when to revisit: see the same comment in finicky_my.
 //     Exception: handlers marked WORK-ONLY carve personal URLs out to Chrome
 //     Beta. They live only here; on personal machines Beta is already the
 //     default, so they'd be no-ops in finicky_my.

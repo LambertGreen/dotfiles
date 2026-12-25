@@ -277,6 +277,7 @@ cask "whatsapp"
 cask "claude"
 cask "claude-code"
 cask "docker-desktop"
+cask "dotnet-sdk"           # .NET SDK: Last Epoch save/game-file decoding tools (last-epoch-saves)
 cask "mongodb-compass"
 cask "odbc-manager"
 cask "pgadmin4"
@@ -321,6 +322,7 @@ cask "font-iosevka-nerd-font"
 cask "font-iosevka-ss15"
 cask "font-liga-comic-mono"
 cask "font-montserrat"
+cask "font-symbols-only-nerd-font"   # Emacs nerd-icons / doom-modeline icons
 
 # Mac App Store Applications
 mas "AmorphousDiskMark", id: 1168254295

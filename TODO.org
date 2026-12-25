@@ -20,7 +20,18 @@
 #             ai/retros/dotfiles-maintenance/.
 
 * TODOs
-** Open [0/25]
+** Open [0/24]
+
+*** TODO Gate script-written Org tables with =org-align-tables --check=  :design:
+**** Context
+Mission emacs-valign-tables (2026-12-24): =org-align-tables= (=configs/emacs_common/dot-local/bin=)
+runs as a Claude Code PostToolUse hook, so Org tables an agent writes with Write/Edit get aligned
+as plain Emacs would. Files a script writes through Bash (e.g. tis100's =just puzzles=) never pass
+that hook; tis100's generator was fixed at the source instead.
+**** Action Items
+- Decide whether repos that generate .org files want a pre-commit hook running
+  =org-align-tables --check= on staged =*.org= (it exits 1 and changes nothing), or whether
+  fixing each generator at the source is enough.
 
 *** TODO Drop Divvy on the work Mac too                                :cleanup:
 **** Context
@@ -87,46 +98,6 @@ cask finishes. Large downloads over VPN (Docker.dmg, Microsoft Word) look hung f
 **** Action Items
 - Give the child a pty (=script -q /dev/null …=) or pass =--verbose= so progress shows.
 
-*** TODO mas child that never starts leaves =just upgrade= waiting forever :design:
-**** Context
-2026-10-19 work-Mac run: the parent spawned the mas Terminal window, but no =.log= or =.status=
-file appeared and no child process existed. The parent waited ~2 days until killed, so no
-=upgrade-history.log= entry was written. Different from the fixed 0-byte mas log (=bcd5fdd=).
-**** Action Items
-- Time out the wait for a status file that never appears; fail that PM and continue.
-
-*** TODO Worktree runs: no venv, so =just update= uses system python      :design:
-**** Context
-In a git worktree there is no =.direnv= venv, so =just update= falls back to system python 3.9.
-Lower stakes since 2026-11-26: dotfiles missions run in the primary checkout, not worktrees.
-**** Action Items
-- Justfile: fall back to the primary checkout's venv, or document the =PATH= workaround.
-**** Done 2026-12-08 (mission dotfiles-maintenance-20261208)
-- The 3.9 import crash is fixed (=sudo_helper.py=, see Completed), so a 3.9 fallback now gets further.
-- =doctor-check-health= no longer reports CRITICAL "Not a git repository" in a worktree: =.git= may be
-  a file, and =git rev-parse --git-dir= confirms it (=tests/test_health_git_status.py=).
-
-*** TODO Install remaining missing packages via correct package managers :design:
-**** Context
-After implementing pip package manager support, several packages still fail health checks.
-**** Missing Windows packages by package manager:
-***** Chocolatey packages (11 packages):
-- black, btop, cloc, cowsay, firefox, fortune, helix, pandoc, ruby, shellcheck
-- trash → choco install recycle-bin
-***** Scoop packages (3 packages):
-- nodejs → provides npm automatically
-- cmake
-- rust → scoop install rustup → provides cargo automatically
-***** Missing/No Windows Support (4 packages):
-- cargo - comes with rustup (Scoop)
-- npm - comes with nodejs (Scoop)
-- isort - no Windows TOML entry
-- rust-analyzer - no Windows TOML entry
-**** Action Items:
-1. Test package installation through Windows package managers
-2. Update any packages that fail to install
-3. Add missing TOML entries for isort/rust-analyzer if needed
-
 *** TODO Wire npm into Windows machine classes                          :design:
 **** Context
 The =npm= package manager is fully implemented (=src/dotfiles_pm/pms/npm.py=) and works on macOS, Linux, and WSL where machine classes have an =npm/packages.txt=. Windows machine classes do not yet wire npm in. (The legacy =package-management-config.sh= referenced by the original TODO no longer exists; the project migrated to Python-based PM modules in =src/dotfiles_pm/pms/=.)
@@ -135,7 +106,7 @@ The =npm= package manager is fully implemented (=src/dotfiles_pm/pms/npm.py=) an
 - [X] macOS, Ubuntu, Arch, WSL machine classes have =npm/packages.txt=
 - [ ] No =npm/= directory in any of: =desktop_work_win=, =desktop_gaming_win=, =server_dev_win_hammerhead=, =vm_dev_windows_arm64=
 **** Implementation
-- Add =npm/packages.txt= to each Windows machine class (depends on =nodejs= via scoop — see "Install remaining missing packages" TODO)
+- Add =npm/packages.txt= to each Windows machine class (depends on =nodejs= via scoop; a Windows =just doctor= run lists what else is missing)
 - Test through MSYS2 environment
 
 *** TODO Wire cargo into machine classes                                :design:
@@ -158,8 +129,8 @@ The =cargo= package manager is fully implemented (=src/dotfiles_pm/pms/cargo.py=
 generating **41 open Dependabot alerts** (13 high, 25 medium, 3 low) on the
 default branch — every single one from three dead pip export files:
 
-| 19 alerts | =deprecated/legacy-exports/python/MacbookAir/requirements.txt= |
-| 16 alerts | =deprecated/legacy-exports/python/MacBookPro/requirements.txt= |
+| 19 alerts | =deprecated/legacy-exports/python/MacbookAir/requirements.txt=          |
+| 16 alerts | =deprecated/legacy-exports/python/MacBookPro/requirements.txt=          |
 | 6 alerts  | =deprecated/legacy-exports/python/CentOS7_dev_machine/requirements.txt= |
 
 The live =requirements.txt= has **zero** alerts. Those files were retired
@@ -274,21 +245,6 @@ The =pm_executor= one is arguably real: =execute_command= is called via
 =hasattr= duck-typing but is not declared on =PackageManager=, so only some PMs
 have it. Worth deciding whether it belongs on the base class.
 
-*** TODO Stale brew metadata: =openssl@1.1= and a =libtiff=/=webp= cycle :bug:
-**** Context
-=brew bundle check --verbose= emits two warnings unrelated to the Brewfile:
-#+begin_example
-Warning: 'openssl@1.1' formula is unreadable: No available formula with the name "openssl@1.1"
-Warning: Formulae dependency graph sorting found a circular dependency: libtiff, webp
-#+end_example
-=openssl@1.1= is long gone from homebrew-core, so something still references it.
-The cycle is stale dependency data in installed keg tabs.
-**** Fix
-Brew's own suggestion for the cycle:
-=brew uninstall --ignore-dependencies --force libtiff webp && brew install libtiff webp=.
-For openssl@1.1, find the referrer first — =brew uses --installed openssl@1.1=.
-Neither blocks anything today; both are noise on every =brew bundle check=.
-
 *** TODO =bing-wallpaper= resurrected by =just upgrade= (work)          :bug:
 **** Context
 =ea4e148= dropped the =bing-wallpaper= cask from
@@ -305,6 +261,10 @@ casks by default) ran its sudo pkg installer and brought back
 - [ ] Generalize: dropping a package from a Brewfile should also uninstall it, or
   the upgrade path should skip undeclared packages — otherwise every removal
   can come back the same way
+**** Second instance (2026-12-21, greenbook)
+=zulu@8= was dropped from =laptop_personal_mac= in =86f513b= (2026-12-01, with jd-gui) the same day the M5
+setup had installed it, and was still installed on 2026-12-21. Same root cause as bing-wallpaper: dropping a
+Brewfile line is not an uninstall. =doctor-check-undeclared= caught both; nothing acted on it automatically.
 
 *** TODO Unattended runs stall forever on sudo-requiring casks          :design:
 **** Context
@@ -327,6 +287,10 @@ a Mac. The work machine has no equivalent (no karabiner cask).
 =karabiner-elements= is retired from laptop_personal_mac (Caps->Ctrl is now the OS
 modifier mapping in onetimesetup_osx; remaps live in Hammerspoon). Re-check whether
 any remaining cask still needs root before closing this item.
+**** Update 2026-12-21 (mission dotfiles-maintenance-20261221)
+Re-checked on greenbook: still open. Installed casks whose uninstall runs =pkgutil= (root), from each
+=Caskroom/*/.metadata/INSTALL_RECEIPT.json=: docker-desktop, virtualbox, xquartz, basictex, osquery,
+google-drive, dotnet-sdk, odbc-manager. Any of them can stall an unattended =brew upgrade --cask=.
 
 *** TODO Decide whether the =dot-zshrc= injection zone should be tracked :design:
 **** Context
@@ -366,27 +330,6 @@ is no hard 10-minute ceiling on this machine.
 Run =just upgrade= with a >10m observation budget and check whether
 =~/.dotfiles/logs/upgrade-history.log= gains an =upgrade= entry. No entry is the
 defect signature.
-
-*** TODO =handlers= duplicated across =finicky_my= and =finicky_work=   :design:
-**** Context
-Finicky's config is a single sandboxed script with no =import=/=require=, so the
-=[include]= trick that keeps =git_common= DRY is unavailable. The shared
-=handlers= list is therefore copied into both variant packages, with a warning
-comment in each pointing at the other. Accepted knowingly (=fa1c6b4=).
-**** Why not one runtime-switched file (Lambert, 2026-12-02)
-Finicky 4 exposes only the hostname (=finicky.getSystemInfo()=) to tell machines
-apart: no env, no file reads. A single file would have to name the work Mac's
-hostname in this public repo. Duplication is the accepted price for not exposing it.
-**** Revisit when
-The handler list grows beyond a few rules, or the two copies drift. Possible
-escapes: generate both files from one source at stow time, or add a =just=
-recipe that diffs the =handlers= blocks and fails if they disagree.
-**** Related
-=finicky_my= currently has no routing effect — its default and both handlers all
-point at Chrome Beta. That is correct, not a gap: a personal machine hosts only
-one browsing context, so there is nothing to route. It is the natural home for
-genuinely personal rules though (the original shared config carried a
-commented-out =x.com= → =xcancel.com= rewrite).
 
 *** TODO =emacs-mac-exp@31= breaks when a dependency's dylib bumps      :design:
 **** What happened (2026-09-01)
@@ -459,7 +402,69 @@ as-is because =--adopt= would overwrite live settings.
    names) against =configs/vscode_osx=; keep what the work Mac needs, then replace the real file with the link.
 3. =just stow-check= exits 0 when done.
 
-*** TODO Emacs configs: vanilla primary, Doom + Spacemacs kept as reference :design:
+*** TODO Work Mac: install =font-symbols-only-nerd-font= (mode-line icons)  :cleanup:
+**** Context
+Mission emacs-vanilla-warnings-icons (2026-12-17): the vanilla config's doom-modeline icons render as tofu
+boxes without Symbols Nerd Font (macOS fallback doesn't cover the SPUA-A Material Design range). =d24f476=
+declared =cask "font-symbols-only-nerd-font"= in both Mac Brewfiles and installed it on greenbook; the work
+Mac has the Brewfile line but not the font.
+**** Handoff for the work Mac's Council (mission dotfiles-maintenance-20261221, 2026-12-21)
+1. After =just git-sync=: =brew install --cask font-symbols-only-nerd-font= (or =brew bundle= on the class Brewfile).
+2. Check: =just doctor-check-undeclared= has no new entries; a fresh Emacs frame shows mode-line icons, not boxes.
+   No Emacs config change needed: =init-ui= calls =nerd-icons-set-font= at load (dot-emacs-default =90596a0=).
+
+*** TODO Work Mac: restow duti after the =duti_osx= → =duti_work= split   :cleanup:
+**** Context
+Mission duti-split-personal-beta (2026-12-21): duti config split per machine class, like finicky.
+=configs/duti_osx= was renamed (git mv) to =configs/duti_work=, with the same rule (=com.google.Chrome .md all=).
+=configs/duti_my= maps =.md= to Chrome Beta. The work Mac's =.md= mapping does not change.
+After =just git-sync= there, =~/.config/duti= is a dangling folder link into the deleted =duti_osx=.
+**** Handoff for the work Mac's Council
+1. After =just git-sync=: =trash ~/.config/duti= (the dangling link only), then =just stow=.
+2. Check: =readlink ~/.config/duti= ends in =configs/duti_work/dot-config/duti=; =just stow-check= is clean;
+   =just doctor-check-file-associations= says in sync; =duti -x md= is still =com.google.Chrome=.
+3. Hand step (ONETIMESETUP_PLAN.md §6a): in Chrome, turn on "Allow access to file URLs" for Markdown Viewer
+   and Surfingkeys, if they aren't already on.
+4. If =just apply-file-associations= ever prints ❌ there: macOS 27.2 asks for confirmation before changing a handler.
+   Accept the dialog and re-run.
+
+*** TODO Emacs transparency drops when the app loses focus (emacs-mac build) :design:
+**** Context
+Mission emacs-transparency (2026-12-22). =M-x lgreen/transparency= (=alpha-background=, text stays opaque) is back
+and works on greenbook (emacs-mac-31 HEAD-d3e85a1); no rebuild was needed. The legacy =lgreen/set-frame-transparency=
+and =lgreen/set-background-transparency= stay for other builds and platforms.
+The jank: =src/macappkit.m= makes each window's contentView an =NSVisualEffectView= with the default
+=state= (FollowsWindowActiveState), so an unfocused window shows the opaque grey inactive material and the
+backdrop vanishes. That view also makes the blur (Lambert likes it). The old =emacs-mac-gnu_master_exp=
+branch has the same view, so this is not a regression. Deferred by Lambert ("another time").
+**** Options (when picked up)
+1. A tap-fork patch, on by default: =visualEffectView.state = NSVisualEffectStateActive= (keeps the blur when unfocused).
+2. In the same patch, expose the blur preset as a frame parameter (e.g. =mac-blur-material=) plus a
+   =lgreen/transparency-material= command. Public API has no blur radius, only material presets.
+3. A numeric radius needs the private =CGSSetWindowBackgroundBlurRadius= (what Ghostty, kitty and iTerm2 use). Fallback only.
+Test in a separate =emacs -Q= with a bright backdrop frame (the mission's probe is in its retro), back up the keg, then rebuild.
+**** Work Mac
+Its build may differ (pkryger tap until it moves to the fork). After =just git-sync=, check that =M-x lgreen/transparency= gives
+background-only transparency. If it fades the text too, that build ignores =alpha-background=: use the fork.
+
+*** TODO pdf-tools =epdfinfo= not built on greenbook                    :cleanup:
+Mission pdf-default-app (2026-12-23): =init-utils.el= wires =pdf-tools= (=:magic "%PDF"=), but
+=~/.emacs.d/elpaca/builds/pdf-tools/server/= has no =epdfinfo= binary, so the first PDF opened in Emacs
+prompts to compile it (poppler is in the personal Brewfile). Build it once (=M-x pdf-tools-install=) and
+confirm a PDF renders in =pdf-view-mode=. PDFs otherwise stay on Preview (see =configs/duti_my= header).
+
+** Completed [23/23]
+*** DONE =zulu@8= installed but undeclared (personal Mac)                 :cleanup:
+CLOSED: [2026-12-21]
+Fix (mission dotfiles-maintenance-20261221): =brew uninstall --cask zulu@8= (Lambert, sudo in-pane). It had
+already been decided: dropped with jd-gui in =86f513b= (2026-12-01, m5-mac-finish D4), but the M5 setup had
+installed it that morning from the old Brewfile. =doctor-check-undeclared= now reports everything declared;
+=/Library/Java/JavaVirtualMachines= is empty. Pattern: see the bing-wallpaper entry's "Second instance".
+*** DONE Emacs configs: vanilla primary, Doom + Spacemacs kept as reference :design:
+CLOSED: [2026-12-21]
+Fix (mission dotfiles-maintenance-20261221): =docs/CLAUDE.md= Emacs passages rewritten for vanilla primary +
+Doom/Spacemacs/Purgatory reference configs via =--init-directory=, current =configs/emacs_common/= paths, no Chemacs.
+The rest of that doc (TOML layout, =sys_maintenance_*=, =configs/common/=) is still stale: out of this entry's scope.
 **** Context
 =vanilla= (=~/.emacs.d=) is the primary config: our own, Doom-inspired. Lambert first planned to retire Doom,
 Spacemacs and Chemacs, then on 2026-12-13 chose to *keep* Doom and Spacemacs side by side as reference
@@ -473,12 +478,21 @@ configs ("pretty nice to quickly check how things looked"), launched from Alfred
 - [X] Doom framework tracks upstream =doomemacs/core=, not the fork (=709d466=); the fork had no commits of its own.
 - [X] Chemacs wiring: none left outside docs.
 **** Action Items
-1. [ ] =docs/CLAUDE.md= still describes Chemacs with Doom as primary (and an old TOML layout): rewrite its
-   Emacs section for vanilla + reference configs.
-2. [ ] Spacemacs writes =recentf.eld= into its checkout (untracked, not in upstream's =.gitignore=): add it to
-   that submodule's =.git/info/exclude= on each machine, or point =recentf-save-file= into =.cache/=.
+1. [X] =docs/CLAUDE.md= Emacs section rewritten (2026-12-21).
+2. [X] Spacemacs wrote =recentf.eld= into its checkout: Emacs 31's new default name, written before Spacemacs's
+   deferred =:init= redirects it to =.cache/recentf=; upstream's =.gitignore= only has =recentf=. Fixed 2026-12-13
+   with =ignore = untracked= on that submodule in =.gitmodules= (vendored, never edited here). Optional: PR
+   =/recentf.eld= to syl20bnr/spacemacs (Lambert's to send, like the smartparens one).
 
-** Completed [20/20]
+*** DONE mas child that never starts leaves =just upgrade= waiting forever :design:
+CLOSED: [2026-12-13 Sun]
+**** Context
+2026-10-19 work-Mac run: the parent spawned the mas Terminal window, but no =.log= or =.status= file appeared
+and no child process existed. The parent waited ~2 days until killed.
+**** Resolution
+Fixed 2026-11-01 in =5198082= (found still open in mission dotfiles-maintenance-20261213): the spawn pre-writes
+a =spawned= status, and a child that hasn't started within =SPAWN_START_TIMEOUT_SECS= is reported as an error
+instead of waited on. Tests: =tests/test_tracked_spawn.py::TestNeverStarted=.
 *** DONE Tap patch =emacs-mac-31.1-multi-tty.diff= fails on current HEAD  :bug:
 CLOSED: [2026-12-13 Sun]
 **** Context

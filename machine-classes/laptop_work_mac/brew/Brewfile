@@ -186,6 +186,7 @@ cask "zoom"
 cask "font-aporetic"
 cask "font-iosevka-nerd-font"
 cask "font-meslo-lg-nerd-font"
+cask "font-symbols-only-nerd-font"   # Emacs nerd-icons / doom-modeline icons
 
 # Mac App Store Apps
 # These use Apple ID authentication, not admin privileges

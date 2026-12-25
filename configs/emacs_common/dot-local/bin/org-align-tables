@@ -1,0 +1,69 @@
+#!/usr/bin/env -S emacs -Q --script
+;;; org-align-tables --- align every Org table in files as plain Emacs would -*- lexical-binding: t; -*-
+
+;; Usage:
+;;   org-align-tables FILE...          align in place; print each file changed
+;;   org-align-tables --check FILE...  change nothing; exit 1 if any file needs aligning
+;;   org-align-tables --hook           Claude Code PostToolUse hook: read the hook JSON
+;;                                     on stdin, align tool_input.file_path if it is .org
+;;
+;; Runs `org-table-align' on each Org table (not table.el, not inside blocks) in a
+;; bare Emacs (-Q), so the text lines up in plain Emacs, on GitHub, and for anyone
+;; else: the same text that TAB in a table writes in Lambert's own config.
+
+(require 'org)
+(require 'org-table)
+
+(defun oat-align-file (file write)
+  "Align FILE's Org tables; write it back when WRITE.  Non-nil if it changed."
+  (with-temp-buffer
+    (insert-file-contents file)
+    (let ((coding last-coding-system-used)
+          (before (buffer-string)))
+      (delay-mode-hooks (org-mode))
+      (org-table-map-tables #'org-table-align t 'org)
+      (unless (string= before (buffer-string))
+        (when write
+          (let ((coding-system-for-write coding))
+            (write-region nil nil file nil 'silent)))
+        t))))
+
+(defun oat-hook ()
+  "Claude Code PostToolUse: align the written .org file, tell the agent if it changed."
+  (let* ((input (with-temp-buffer
+                  (insert-file-contents "/dev/stdin")
+                  (json-parse-buffer :object-type 'alist :null-object nil)))
+         (file (alist-get 'file_path (alist-get 'tool_input input))))
+    (when (and (stringp file)
+               (string-match-p "\\.org\\'" file)
+               (file-regular-p file)
+               (oat-align-file file t))
+      (princ (json-serialize
+              `((hookSpecificOutput
+                 . ((hookEventName . "PostToolUse")
+                    (additionalContext
+                     . ,(format "org-align-tables realigned the Org tables in %s; read it again before editing it." file))))))))))
+
+(let ((args command-line-args-left)
+      (check nil)
+      (failed nil))
+  (setq command-line-args-left nil)
+  (cond
+   ((equal args '("--hook"))
+    (condition-case err
+        (oat-hook)
+      ;; Never block the agent's tool call: report and carry on.
+      (error (message "org-align-tables: %s" (error-message-string err)))))
+   (t
+    (when (equal (car args) "--check")
+      (setq check t args (cdr args)))
+    (unless args
+      (message "usage: org-align-tables [--check] FILE... | --hook")
+      (kill-emacs 2))
+    (dolist (file args)
+      (when (oat-align-file file (not check))
+        (setq failed t)
+        (princ (format "%s %s\n" (if check "would align" "aligned") file))))
+    (kill-emacs (if (and check failed) 1 0)))))
+
+;;; org-align-tables ends here

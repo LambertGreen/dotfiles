@@ -150,6 +150,7 @@ beyond the rows marked manual. Keys verified on macOS 27.2.1 (greenbook, M5, 202
 | Spotlight off ⌘Space (Alfred owns it) | `com.apple.symbolichotkeys` 64 | automate | `macos_spotlight_hotkey` | every |
 | Default browser = Finicky | LaunchServices via `duti` | automate + 1 macOS confirm click | `macos_default_browser` | every |
 | Scrolling (trackpad natural, wheel reversed) | — | stock + manual once | Mos: Accessibility + Launch at login by hand (§6) | every |
+| Chrome extensions work on local files (`file://`) | per extension: "Allow access to file URLs" | manual once per machine + browser + extension | Sync doesn't carry it, and no policy or script can set it (Chrome guards that pref in Secure Preferences). `chrome://extensions` → each extension → Details → switch it on. Today: Markdown Viewer (renders `.md`), Surfingkeys (keybinds on local pages). Browser = the one `duti -x md` names (`duti_my`: Chrome Beta; `duti_work`: Chrome) | every |
 | Alfred prefs bundle | `alfred-settings` submodule, stowed to `~/Library/Application Support/Alfred` | automate (stow) | per-Mac hotkey under `preferences/local/<hash>/`; `.gitignore` keeps licence + runtime files out | personal (`stow.txt`) |
 | Alfred Powerpack licence | `powerpack*.dat` | manual on purpose | a secret: enter from the licence email; never committed | personal |
 | Dock: autohide, magnification, sizes, app list | `com.apple.dock autohide`, `magnification`, `largesize`, `tilesize`, `persistent-apps` | manual on purpose | Lambert 2026-12-05: set by hand, not part of setup | — |
