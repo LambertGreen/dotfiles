@@ -441,11 +441,12 @@ prompts to compile it (poppler is in the personal Brewfile). Build it once (=M-x
 confirm a PDF renders in =pdf-view-mode=. PDFs otherwise stay on Preview (see =configs/duti_my= header).
 
 ** Completed [24/24]
-*** DONE Retire Contexts and Divvy on the work Mac; BetterCmdTab replaces Contexts :cleanup:
+*** DONE Retire Contexts and Divvy on the work Mac; BetterCmdTab and Hammerspoon replace them :cleanup:
 CLOSED: [2026-12-26]
 **** Context
 Both apps are Intel-only and unmaintained; the personal Mac dropped them first (Divvy =48dcb43=,
-Contexts =aa531e8=). Windows classes keep Divvy (it's live there).
+Contexts =aa531e8=). Replacements: BetterCmdTab for Contexts (window switching), the Hammerspoon
+window-management module for Divvy (window placement). Windows classes keep Divvy (it's live there).
 **** Resolution (mission dotfiles-maintenance-work-2026-12-25, 2026-12-26)
 - Dropped =cask "contexts"= and =cask "divvy"= from the =laptop_work_mac= Brewfile, and
   =brew uninstall --cask contexts divvy= in the same session (Lambert, via attune; Contexts was running, quit cleanly).
