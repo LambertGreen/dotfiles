@@ -33,32 +33,19 @@ that hook; tis100's generator was fixed at the source instead.
   =org-align-tables --check= on staged =*.org= (it exits 1 and changes nothing), or whether
   fixing each generator at the source is enough.
 
-*** TODO Drop Divvy on the work Mac too                                :cleanup:
+*** TODO WezTerm keychain A/B on the work Mac                            :bug:
 **** Context
-Mission menubar-thaw (2026-12-08): Divvy (Intel-only, unmaintained) removed from
-=laptop_personal_mac=; Hammerspoon =WindowManagement= drives native tiling. Kept elsewhere
-because that Mac wasn't here to test on. Windows classes keep Divvy (it's live there).
+Split out of the work-Mac Divvy handoff (closed 2026-12-26). The =mux_enable_ssh_agent = false= fix
+arrived here with the 2026-12-25 merge but was never A/B-verified on this Mac.
 **** Action Items
-- Remove =cask "divvy"= from =machine-classes/laptop_work_mac/brew/Brewfile=; =brew uninstall --cask divvy=; trash the app.
-- Alfred workflow "Divvy hotkey mappings" (=user.workflow.40C2CE43-…= in =configs/alfred-settings=, shared
-  by both Macs): remove it once neither Mac has Divvy. That submodule had uncommitted outside changes on 2026-12-08.
-**** Handoff for the work Mac's Council (mission dotfiles-maintenance-20261208, 2026-12-08)
-One brew-cleanup mission on =laptop_work_mac=, after =just git-sync=:
-1. Divvy: drop the Brewfile line *and* =brew uninstall --cask divvy= in the same commit/session (a declared-then-
-   dropped cask left installed is how =bing-wallpaper= came back). =just doctor-check-undeclared= shows clean after.
-2. Same pass: =brew list --cask | rg chrome= — greenbook had a stale =google-chrome-beta= beside the declared
-   =google-chrome@beta= (gone there by 2026-12-08; that TODO was dropped). Uninstall the undeclared one if present.
-3. WezTerm keychain fix: run the no-restart A/B from the Completed entry "keychain 3 rejects WezTerm's agent symlink".
-4. Alfred workflow: only after 1, and only once that submodule's outside changes are committed by Lambert.
+- Run the no-restart A/B from the Completed entry "keychain 3 rejects WezTerm's agent symlink".
 
-*** TODO BetterCmdTab: capture its shortcuts; decide for the work Mac     :design:
+*** TODO BetterCmdTab: capture its shortcuts                              :design:
 **** Context
-BetterCmdTab replaced Contexts on the personal Mac (retired 2026-12-13, see Completed).
+BetterCmdTab replaced Contexts on both Macs (personal 2026-12-13, work 2026-12-26; see Completed).
 **** Action Items
 - BetterCmdTab keeps its *shortcuts* (⌘Tab, panel keys, ⌃⌘ tiling) in the =pro.bettercmdtab.BetterCmdTab=
   defaults plist, not in =config.json=, so they aren't in dotfiles. Decide: capture via onetimesetup, or accept defaults.
-- Work Mac: decide whether BetterCmdTab goes there too (=laptop_work_mac= Brewfile + stow). That Brewfile still
-  declares =cask "contexts"=.
 
 *** TODO BetterCmdTab stay-open bugs: re-test, then file upstream           :bug:
 **** Context
@@ -453,7 +440,21 @@ Mission pdf-default-app (2026-12-23): =init-utils.el= wires =pdf-tools= (=:magic
 prompts to compile it (poppler is in the personal Brewfile). Build it once (=M-x pdf-tools-install=) and
 confirm a PDF renders in =pdf-view-mode=. PDFs otherwise stay on Preview (see =configs/duti_my= header).
 
-** Completed [23/23]
+** Completed [24/24]
+*** DONE Retire Contexts and Divvy on the work Mac; BetterCmdTab replaces Contexts :cleanup:
+CLOSED: [2026-12-26]
+**** Context
+Both apps are Intel-only and unmaintained; the personal Mac dropped them first (Divvy =48dcb43=,
+Contexts =aa531e8=). Windows classes keep Divvy (it's live there).
+**** Resolution (mission dotfiles-maintenance-work-2026-12-25, 2026-12-26)
+- Dropped =cask "contexts"= and =cask "divvy"= from the =laptop_work_mac= Brewfile, and
+  =brew uninstall --cask contexts divvy= in the same session (Lambert, via attune; Contexts was running, quit cleanly).
+- Added =cask "bettercmdtab"= and the =bettercmdtab_osx= stow package to the work Mac (stowed before first launch,
+  so the app's saves land in dotfiles). Lambert launches it and grants Accessibility.
+- Alfred "Divvy hotkey mappings" workflow (=user.workflow.40C2CE43-…=) removed from =configs/alfred-settings=;
+  the submodule was clean beforehand.
+- No stale =google-chrome-beta= cask on the work Mac (only the declared =google-chrome@beta=).
+- WezTerm keychain A/B (item 3 of the old handoff) split into its own open entry.
 *** DONE =zulu@8= installed but undeclared (personal Mac)                 :cleanup:
 CLOSED: [2026-12-21]
 Fix (mission dotfiles-maintenance-20261221): =brew uninstall --cask zulu@8= (Lambert, sudo in-pane). It had
