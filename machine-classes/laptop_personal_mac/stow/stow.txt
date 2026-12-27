@@ -9,6 +9,9 @@ shell_common
 tmux_common
 vim_common
 wezterm_common
+# herdr_common added 2026-12-27; greenbook still has its local ~/.config/herdr/config.toml.
+# Apply when Lambert says: trash that file, then `just stow` (prefix becomes C-a on herdr reload).
+herdr_common
 spelling_common
 emacs_common
 nvim_common

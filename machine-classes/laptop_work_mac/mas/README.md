@@ -17,4 +17,5 @@ For granular update control, `mas` is available as a separate package manager:
 ## Current Apps
 
 Currently managed apps (from Brewfile):
+- Irvue (id: 1039633667)
 - Windows App (id: 1295203466)

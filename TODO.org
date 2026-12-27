@@ -22,6 +22,149 @@
 * TODOs
 ** Open [0/24]
 
+*** TODO Work Mac sync: one session on =laptop_work_mac=                 :cleanup:
+**** Context
+Mission work-mac-sync-audit (2026-12-27, run on greenbook): everything since ~2026-12-01 that the work Mac
+must pick up by hand, in one order. Its Council runs this top to bottom in one session. The older
+per-topic handoffs are refiled below as children: each step names the child that holds its detail.
+Unknowns are checks, not facts: this list was written without seeing the work Mac.
+Flows with no step (arrives with git-sync + stow): Emacs diff-hl / diff-review / server per instance /
+table padding, Hammerspoon Right Cmd hold, =org-align-tables= script, zsh installer-block guards, WezTerm
+=mux_enable_ssh_agent=, BetterCmdTab config. Personal-only by design: =ai_claude_my=, =finicky_my=,
+=duti_my=, rex-app, the personal casks/mas apps.
+**** Checklist
+Each step: *do* / *check* (expected) / *rollback*. Tick as you go; note anything skipped in the retro.
+0. [ ] Preconditions (dotfiles primary checkout, nothing writing into it).
+   - do: =just git-sync=; if it says master diverged: =just git-sync --merge=.
+   - check: =just git-status= shows no drift from pins; after a =--merge=, =git log -1 --show-signature= is a
+     good signature (first signed merge through pinentry; gardening.org).
+     =zsh -lc 'command -v python3 git'= resolves under =/opt/homebrew= (login-shell PATH fix =d54edac=).
+   - rollback: a failed signed merge leaves MERGE_HEAD; =git commit --no-edit= retries it, =git merge --abort= backs out.
+1. [ ] Stow. Child: "Work Mac: restow duti …".
+   - do: =trash ~/.config/duti= (the dangling link into the deleted =duti_osx= only), then =just stow=.
+   - check: =just stow-check=; only the two known WARNs (=~/.claude=, VS Code) remain, for steps 2-3.
+   - rollback: =git -C ~/dev/my/dotfiles log -1 -- configs/duti_osx= recovers the old package.
+2. [ ] =~/.claude= folder link (B37). Child: "Work Mac: reconcile the stow WARNs", item 1.
+   - check: =just doctor-check-claude-settings= passes; =git -C configs/ai_claude_work/dot-claude status= clean
+     after a corp tool has had a chance to rewrite (watch it a day).
+   - rollback: the runbook in =configs/ai_claude_my/README.md= keeps a backup of the real dir.
+3. [ ] One =ai_claude_work= settings diff (Lambert's go on the diff):
+   - =PostToolUse= matcher =Write|Edit|MultiEdit= → =org-align-tables --hook= (same entry as =ai_claude_my=;
+     without it the stowed script never runs here).
+   - B44: =PostToolUse= =*=, =PostToolUseFailure=, =UserPromptExpansion= → =ai-actions-log= (async, timeout 5),
+     =cleanupPeriodDays: 365= (check corp managed settings don't override it); links
+     =~/.claude/skills/{emacs-probe,mac-probe}=; =just ai-actions-report=; the PR #43 leak scan.
+   - check: an agent Write of a misaligned .org table comes back aligned; the report shows work-Mac rows only.
+   - rollback: revert the commit in the dot-claude repo.
+4. [ ] VS Code settings link. Child: "Work Mac: reconcile the stow WARNs", item 2. check: =just stow-check= exits 0.
+5. [ ] Brew.
+   - do: =brew bundle check --verbose --no-upgrade --file=machine-classes/laptop_work_mac/brew/Brewfile=; install
+     what it lists (child: "Work Mac: install =font-symbols-only-nerd-font=").
+   - check: =just doctor-check-undeclared= has no new entries.
+   - rollback: =brew uninstall --cask <name>= (Brewfile lines are the record).
+6. [ ] Emacs. Child: "Work Mac: move =emacs-mac-exp@31= to the LambertGreen tap fork".
+   - then launch Emacs once: elpaca fetches the new packages (diff-hl replaced git-gutter).
+   - check: =emacs --version=; =just doctor-check-health=; mode-line icons, not boxes; =M-x lgreen/transparency=
+     fades only the background (see "Emacs transparency drops …", section Work Mac); =M-x my/server-describe=
+     names =server=; title-bar buttons answer a trackpad press.
+   - rollback: the keg backup under =~/.dotfiles/backups/emacs-mac-exp/=.
+7. [ ] Onetimesetup. This Mac's =onetimesetup.done= predates these steps, so =run_all= skipped them:
+   =macos_spotlight_hotkey= (⌃⌘Space; until it runs, Spotlight's old Hyper+Space collides with Hammerspoon's
+   Hyper), =macos_spotlight_menubar=, =macos_screenshot=, =macos_capslock_control=, =emacs_treesit_grammars=,
+   =macos_default_browser=. Run each by name:
+   =bash -c 'source ~/.onetimesetup.sh && source ~/.onetimesetup_osx.sh && lgreen_onetimesetup_<task>'=
+   (or =just onetimesetup= once it re-runs on changed scripts).
+   - check: each prints ✓ or "Already set"; ⌘Space = Alfred, ⌃⌘Space = Spotlight; a screenshot lands on the
+     clipboard; Caps Lock acts as Control.
+   - rollback: each task's comment in =configs/onetimesetup_osx/dot-onetimesetup_osx.sh= names the keys it wrote.
+8. [ ] Hammerspoon: reload. check: hold Right Cmd + a leader key enters HyperMode; ⌃⌥⌘Space is the
+   fallback leader; Right Cmd+Space opens the toggles picker.
+9. [ ] Alfred.
+   - Login item: System Settings → General → Login Items: remove a dead "Alfred 4" entry if listed; in
+     Alfred 6 → General tick "Launch Alfred at login" (ONETIMESETUP_PLAN.md §6a).
+   - Prefs: record how this Mac gets them: =readlink "$HOME/Library/Application Support/Alfred"= (stow?) or
+     Alfred → Advanced → sync folder. =alfred-settings= is only in the personal =stow.txt=; if this Mac
+     uses it too, say so here so the class list matches.
+10. [ ] Irvue first run (ONETIMESETUP_PLAN.md §6a): open it from Alfred, pick the source, Launch at login.
+    The 2026-12-13 run also left its mas upgrade (2026.3 → 2026.4) undone: =mas upgrade 1039633667=.
+11. [ ] WezTerm keychain A/B. Child: "WezTerm keychain A/B on the work Mac".
+12. [ ] Natural scrolling: if the old onetimesetup ran here, System Settings → Trackpad → Natural scrolling on
+    (no task sets it; Mos handles the wheel).
+13. [ ] Accounts catalog (ai_council =work/accounts.yaml=): the work email (=~/.work.gitconfig=), the third
+    =gh auth status= account.
+14. [ ] Leftovers from the 2026-12-13 maintenance run, check first (may be done):
+    =brew uninstall --cask alacritty browserosaurus= and drop =alacritty_osx= from this class's =stow.txt=;
+    =brew install --cask tableau-prep= (maybe =--adopt=); postgresql@14 → @18; =just herdr-upgrade= from
+    outside herdr; =sf --version=; Slack restart; XQuartz logout.
+15. [ ] Close: tick this list, move the finished children to Completed, write the retro (Machine: the work Mac).
+    The 2026-12-25 mission (=dotfiles-maintenance-work-2026-12-25=) has no retro in ai_council: add a line if
+    one should exist.
+
+**** TODO WezTerm keychain A/B on the work Mac                            :bug:
+***** Context
+Split out of the work-Mac Divvy handoff (closed 2026-12-26). The =mux_enable_ssh_agent = false= fix
+arrived here with the 2026-12-25 merge but was never A/B-verified on this Mac.
+***** Action Items
+- Run the no-restart A/B from the Completed entry "keychain 3 rejects WezTerm's agent symlink".
+
+**** TODO Work Mac: move =emacs-mac-exp@31= to the LambertGreen tap fork  :cleanup:
+***** Context
+The personal Mac builds =emacs-mac-31= from the fork https://github.com/LambertGreen/homebrew-emacsmacport-exp
+since 2026-12-12 (see Completed "Tap patch … fails on current HEAD"). =laptop_work_mac= still declares
+=tap "pkryger/emacsmacport-exp"= and =brew "pkryger/emacsmacport-exp/emacs-mac-exp@31"=, pinned at a HEAD
+the tap patch can't advance past. On macOS 27 it also has the dead title-bar button bug.
+***** Handoff for the work Mac's Council (mission dotfiles-maintenance-20261213, 2026-12-13)
+One session on =laptop_work_mac=, after =just git-sync=:
+1. Brewfile: =tap "LambertGreen/emacsmacport-exp"= and =brew "LambertGreen/emacsmacport-exp/emacs-mac-exp@31"=
+   (same args as the personal Brewfile), dropping the pkryger lines.
+2. Back up the current keg as greenbook did (=~/.dotfiles/backups/emacs-mac-exp/HEAD-<sha>-<stamp>=), then
+   =brew untap pkryger/emacsmacport-exp= and build from the fork (the recovery recipe in "=emacs-mac-exp@31=
+   breaks when a dependency's dylib bumps" shows the env vars). Same formula name, so Alfred's
+   =/opt/homebrew/opt/emacs-mac-exp@31/Emacs.app= entries need no change.
+3. Check: =emacs --version=, =just doctor-check-health=, title-bar buttons on a trackpad press if on macOS 27.
+- Optional, any machine: offer the fork's change upstream as a PR to pkryger.
+
+**** TODO Work Mac: reconcile the stow WARNs (=~/.claude=, VS Code)        :cleanup:
+***** Context
+2026-12-03 (Council gardening): =just stow= on =laptop_work_mac= warns that =ai_claude_work= can't stow over the
+real =~/.claude/settings.json= (=~/.claude= is a real dir, not the folder link; =CLAUDE.md= is still linked from
+the old per-file =ai_claude=), and that =vscode_osx='s =Code/User/settings.json= (+1 more) is a real file. Left
+as-is because =--adopt= would overwrite live settings.
+***** Handoff for the work Mac's Council (mission dotfiles-maintenance-20261213, 2026-12-13)
+1. =~/.claude=: this is the unmigrated state. Run the migration runbook in =configs/ai_claude_my/README.md= with
+   =ai_claude_my= → =ai_claude_work=, plus the work specifics in =configs/ai_claude_work/README.md= (review the
+   adopted =settings.json= diff: no secrets, =$HOME/= in hook commands). =just doctor-check-claude-settings= is
+   the check.
+2. VS Code: =diff= the live =~/Library/Application Support/Code/User/settings.json= (and the other file stow
+   names) against =configs/vscode_osx=; keep what the work Mac needs, then replace the real file with the link.
+3. =just stow-check= exits 0 when done.
+
+**** TODO Work Mac: install =font-symbols-only-nerd-font= (mode-line icons)  :cleanup:
+***** Context
+Mission emacs-vanilla-warnings-icons (2026-12-17): the vanilla config's doom-modeline icons render as tofu
+boxes without Symbols Nerd Font (macOS fallback doesn't cover the SPUA-A Material Design range). =d24f476=
+declared =cask "font-symbols-only-nerd-font"= in both Mac Brewfiles and installed it on greenbook; the work
+Mac has the Brewfile line but not the font.
+***** Handoff for the work Mac's Council (mission dotfiles-maintenance-20261221, 2026-12-21)
+1. After =just git-sync=: =brew install --cask font-symbols-only-nerd-font= (or =brew bundle= on the class Brewfile).
+2. Check: =just doctor-check-undeclared= has no new entries; a fresh Emacs frame shows mode-line icons, not boxes.
+   No Emacs config change needed: =init-ui= calls =nerd-icons-set-font= at load (dot-emacs-default =90596a0=).
+
+**** TODO Work Mac: restow duti after the =duti_osx= → =duti_work= split   :cleanup:
+***** Context
+Mission duti-split-personal-beta (2026-12-21): duti config split per machine class, like finicky.
+=configs/duti_osx= was renamed (git mv) to =configs/duti_work=, with the same rule (=com.google.Chrome .md all=).
+=configs/duti_my= maps =.md= to Chrome Beta. The work Mac's =.md= mapping does not change.
+After =just git-sync= there, =~/.config/duti= is a dangling folder link into the deleted =duti_osx=.
+***** Handoff for the work Mac's Council
+1. After =just git-sync=: =trash ~/.config/duti= (the dangling link only), then =just stow=.
+2. Check: =readlink ~/.config/duti= ends in =configs/duti_work/dot-config/duti=; =just stow-check= is clean;
+   =just doctor-check-file-associations= says in sync; =duti -x md= is still =com.google.Chrome=.
+3. Hand step (ONETIMESETUP_PLAN.md §6a): in Chrome, turn on "Allow access to file URLs" for Markdown Viewer
+   and Surfingkeys, if they aren't already on.
+4. If =just apply-file-associations= ever prints ❌ there: macOS 27.2 asks for confirmation before changing a handler.
+   Accept the dialog and re-run.
+
 *** TODO Gate script-written Org tables with =org-align-tables --check=  :design:
 **** Context
 Mission emacs-valign-tables (2026-12-24): =org-align-tables= (=configs/emacs_common/dot-local/bin=)
@@ -32,13 +175,6 @@ that hook; tis100's generator was fixed at the source instead.
 - Decide whether repos that generate .org files want a pre-commit hook running
   =org-align-tables --check= on staged =*.org= (it exits 1 and changes nothing), or whether
   fixing each generator at the source is enough.
-
-*** TODO WezTerm keychain A/B on the work Mac                            :bug:
-**** Context
-Split out of the work-Mac Divvy handoff (closed 2026-12-26). The =mux_enable_ssh_agent = false= fix
-arrived here with the 2026-12-25 merge but was never A/B-verified on this Mac.
-**** Action Items
-- Run the no-restart A/B from the Completed entry "keychain 3 rejects WezTerm's agent symlink".
 
 *** TODO BetterCmdTab: capture its shortcuts                              :design:
 **** Context
@@ -356,64 +492,6 @@ Recover =<full-sha>= from =INSTALL_RECEIPT.json= in the current keg, or
 **** Related
 Detection is now covered — =doctor-check-health= runs the binaries rather than
 just locating them (=e5634cf=). This item is about *prevention/recovery*.
-
-*** TODO Work Mac: move =emacs-mac-exp@31= to the LambertGreen tap fork  :cleanup:
-**** Context
-The personal Mac builds =emacs-mac-31= from the fork https://github.com/LambertGreen/homebrew-emacsmacport-exp
-since 2026-12-12 (see Completed "Tap patch … fails on current HEAD"). =laptop_work_mac= still declares
-=tap "pkryger/emacsmacport-exp"= and =brew "pkryger/emacsmacport-exp/emacs-mac-exp@31"=, pinned at a HEAD
-the tap patch can't advance past. On macOS 27 it also has the dead title-bar button bug.
-**** Handoff for the work Mac's Council (mission dotfiles-maintenance-20261213, 2026-12-13)
-One session on =laptop_work_mac=, after =just git-sync=:
-1. Brewfile: =tap "LambertGreen/emacsmacport-exp"= and =brew "LambertGreen/emacsmacport-exp/emacs-mac-exp@31"=
-   (same args as the personal Brewfile), dropping the pkryger lines.
-2. Back up the current keg as greenbook did (=~/.dotfiles/backups/emacs-mac-exp/HEAD-<sha>-<stamp>=), then
-   =brew untap pkryger/emacsmacport-exp= and build from the fork (the recovery recipe in "=emacs-mac-exp@31=
-   breaks when a dependency's dylib bumps" shows the env vars). Same formula name, so Alfred's
-   =/opt/homebrew/opt/emacs-mac-exp@31/Emacs.app= entries need no change.
-3. Check: =emacs --version=, =just doctor-check-health=, title-bar buttons on a trackpad press if on macOS 27.
-- Optional, any machine: offer the fork's change upstream as a PR to pkryger.
-
-*** TODO Work Mac: reconcile the stow WARNs (=~/.claude=, VS Code)        :cleanup:
-**** Context
-2026-12-03 (Council gardening): =just stow= on =laptop_work_mac= warns that =ai_claude_work= can't stow over the
-real =~/.claude/settings.json= (=~/.claude= is a real dir, not the folder link; =CLAUDE.md= is still linked from
-the old per-file =ai_claude=), and that =vscode_osx='s =Code/User/settings.json= (+1 more) is a real file. Left
-as-is because =--adopt= would overwrite live settings.
-**** Handoff for the work Mac's Council (mission dotfiles-maintenance-20261213, 2026-12-13)
-1. =~/.claude=: this is the unmigrated state. Run the migration runbook in =configs/ai_claude_my/README.md= with
-   =ai_claude_my= → =ai_claude_work=, plus the work specifics in =configs/ai_claude_work/README.md= (review the
-   adopted =settings.json= diff: no secrets, =$HOME/= in hook commands). =just doctor-check-claude-settings= is
-   the check.
-2. VS Code: =diff= the live =~/Library/Application Support/Code/User/settings.json= (and the other file stow
-   names) against =configs/vscode_osx=; keep what the work Mac needs, then replace the real file with the link.
-3. =just stow-check= exits 0 when done.
-
-*** TODO Work Mac: install =font-symbols-only-nerd-font= (mode-line icons)  :cleanup:
-**** Context
-Mission emacs-vanilla-warnings-icons (2026-12-17): the vanilla config's doom-modeline icons render as tofu
-boxes without Symbols Nerd Font (macOS fallback doesn't cover the SPUA-A Material Design range). =d24f476=
-declared =cask "font-symbols-only-nerd-font"= in both Mac Brewfiles and installed it on greenbook; the work
-Mac has the Brewfile line but not the font.
-**** Handoff for the work Mac's Council (mission dotfiles-maintenance-20261221, 2026-12-21)
-1. After =just git-sync=: =brew install --cask font-symbols-only-nerd-font= (or =brew bundle= on the class Brewfile).
-2. Check: =just doctor-check-undeclared= has no new entries; a fresh Emacs frame shows mode-line icons, not boxes.
-   No Emacs config change needed: =init-ui= calls =nerd-icons-set-font= at load (dot-emacs-default =90596a0=).
-
-*** TODO Work Mac: restow duti after the =duti_osx= → =duti_work= split   :cleanup:
-**** Context
-Mission duti-split-personal-beta (2026-12-21): duti config split per machine class, like finicky.
-=configs/duti_osx= was renamed (git mv) to =configs/duti_work=, with the same rule (=com.google.Chrome .md all=).
-=configs/duti_my= maps =.md= to Chrome Beta. The work Mac's =.md= mapping does not change.
-After =just git-sync= there, =~/.config/duti= is a dangling folder link into the deleted =duti_osx=.
-**** Handoff for the work Mac's Council
-1. After =just git-sync=: =trash ~/.config/duti= (the dangling link only), then =just stow=.
-2. Check: =readlink ~/.config/duti= ends in =configs/duti_work/dot-config/duti=; =just stow-check= is clean;
-   =just doctor-check-file-associations= says in sync; =duti -x md= is still =com.google.Chrome=.
-3. Hand step (ONETIMESETUP_PLAN.md §6a): in Chrome, turn on "Allow access to file URLs" for Markdown Viewer
-   and Surfingkeys, if they aren't already on.
-4. If =just apply-file-associations= ever prints ❌ there: macOS 27.2 asks for confirmation before changing a handler.
-   Accept the dialog and re-run.
 
 *** TODO Emacs transparency drops when the app loses focus (emacs-mac build) :design:
 **** Context

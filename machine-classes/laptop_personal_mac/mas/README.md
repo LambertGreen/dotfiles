@@ -25,6 +25,7 @@ Currently managed apps (from Brewfile):
 - AmorphousDiskMark (id: 1168254295)
 - GIPHY CAPTURE (id: 668208984)
 - iMovie (id: 408981434)
+- Irvue (id: 1039633667)
 - Time Out (id: 402592703)
 - Windows App (id: 1295203466)
 - Xcode (id: 497799835)
