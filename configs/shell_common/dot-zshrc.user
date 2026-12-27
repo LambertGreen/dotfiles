@@ -182,13 +182,7 @@ lgreen_emacs() {
 
     case "$config" in
         default)
-            # Named server: em default --server-name work (unnamed: "server", else server-N)
             init_dir="$HOME/.emacs.d"
-            ;;
-        config-test)
-            # Vanilla config under an obvious server name, so AI never takes it for the real one
-            init_dir="$HOME/.emacs.d"
-            set -- --server-name config-test "$@"
             ;;
         purgatory)
             init_dir="$HOME/.emacs.purgatory"
@@ -201,7 +195,7 @@ lgreen_emacs() {
             ;;
         *)
             echo "Unknown Emacs config: $config"
-            echo "Available: default, config-test, purgatory, doom, spacemacs"
+            echo "Available: default, purgatory, doom, spacemacs"
             return 1
             ;;
     esac
@@ -228,7 +222,6 @@ lgreen_setup_aliases() {
     alias ec=emacsclient
     alias em=lgreen_emacs
     alias em-default="lgreen_emacs default"
-    alias em-config-test="lgreen_emacs config-test"
     alias em-purgatory="lgreen_emacs purgatory"
     alias em-doom="lgreen_emacs doom"
     alias em-spacemacs="lgreen_emacs spacemacs"
