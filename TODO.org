@@ -100,7 +100,9 @@ Each step: *do* / *check* (expected) / *rollback*. Tick as you go; note anything
     =brew uninstall --cask alacritty browserosaurus= and drop =alacritty_osx= from this class's =stow.txt=;
     =brew install --cask tableau-prep= (maybe =--adopt=); postgresql@14 → @18; =just herdr-upgrade= from
     outside herdr; =sf --version=; Slack restart; XQuartz logout.
-15. [ ] Close: tick this list, move the finished children to Completed, write the retro (Machine: the work Mac).
+15. [ ] App trials (=docs/app-trials.org=): raycast and crossover are on trial on this class too. Note in
+    their Notes column whether each is installed and used here; no verdict needed in this session.
+16. [ ] Close: tick this list, move the finished children to Completed, write the retro (Machine: the work Mac).
     The 2026-12-25 mission (=dotfiles-maintenance-work-2026-12-25=) has no retro in ai_council: add a line if
     one should exist.
 
@@ -168,6 +170,23 @@ After =just git-sync= there, =~/.config/duti= is a dangling folder link into the
    and Surfingkeys, if they aren't already on.
 4. If =just apply-file-associations= ever prints ❌ there: macOS 27.2 asks for confirmation before changing a handler.
    Accept the dialog and re-run.
+
+*** TODO Raycast evaluation: replace Alfred, secondary, or gone          :design:
+**** Context
+Lambert 2026-12-27 (mission work-mac-sync-audit, D5): Raycast is back in the personal Brewfile as a trial
+(=docs/app-trials.org=), not installed on greenbook yet; the work Mac has it declared and =raycast_osx= stowed.
+**** Action Items
+- A mission: write the requirements first (what Alfred does today: launcher, workflows incl. the Emacs
+  =--init-directory= launchers, clipboard, bookmarks), then install and evaluate against them.
+- End with a verdict row in =docs/app-trials.org= (and per class: personal / work).
+
+*** TODO Decide the other app trials                                     :design:
+**** Context
+=docs/app-trials.org= lists apps installed on purpose but not decided (homerow, shortcat, appcleaner,
+crossover, rex-app, thaw@beta). Lambert 2026-12-27: their state is unknown.
+**** Action Items
+- Per app: write its requirements, then give a verdict and its machine classes; =tests/test_app_trials.py=
+  keeps the Brewfile tags in step.
 
 *** TODO Gate script-written Org tables with =org-align-tables --check=  :design:
 **** Context

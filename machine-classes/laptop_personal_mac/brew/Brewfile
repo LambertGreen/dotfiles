@@ -219,14 +219,17 @@ brew "jq"
 
 # GUI Applications - Productivity
 cask "alfred"
-cask "appcleaner"
+cask "appcleaner"   # TRIAL: docs/app-trials.org
 cask "bettercmdtab"         # window switcher on ⌘Tab (fuzzy /, per-window); replaced Contexts 2026-12
 cask "caffeine"
 cask "cursorcerer"
 cask "grandperspective"
-cask "homerow"
+cask "homerow"   # TRIAL: docs/app-trials.org
+# Raycast restored 2026-12-27 as a trial against Alfred (replace / secondary / gone); its evaluation
+# mission installs it. raycast_osx stays stowed.
+cask "raycast"   # TRIAL: docs/app-trials.org (vs Alfred)
 cask "keycastr"
-cask "shortcat"
+cask "shortcat"   # TRIAL: docs/app-trials.org
 cask "stats"
 # Menu bar manager (replaces hiddenbar, which breaks with the notch on macOS 27).
 # thaw@beta = Thaw 3, the only Thaw for macOS 27; switch to "thaw" once 3.0 ships stable.
@@ -239,7 +242,7 @@ cask "stats"
 # with the notch: Settings -> Thaw Bar (per display).
 # Native is required here, not a taste: casks land in ~/Applications (HOMEBREW_CASK_OPTS
 # in shell_osx), and with Full hiding Thaw 3 drops items of apps run outside /Applications.
-cask "thaw@beta"
+cask "thaw@beta"   # TRIAL: docs/app-trials.org
 cask "vanilla"
 
 # GUI Applications - Window Management
@@ -286,7 +289,7 @@ cask "wezterm@nightly"
 
 # GUI Applications - Terminals
 # (wezterm listed above in development)
-cask "rex-app"   # Rex (Superlogical): terminal multiplexer, persistent sessions; links `rex` CLI. Not formula "rex" (Rexify)
+cask "rex-app"   # TRIAL: docs/app-trials.org. Rex (Superlogical): terminal multiplexer, persistent sessions; links `rex` CLI. Not formula "rex" (Rexify)
 
 # GUI Applications - Graphics & Media
 cask "blender"
@@ -296,7 +299,7 @@ cask "vlc"
 cask "yt-music"
 
 # GUI Applications - Gaming & Windows Compatibility
-cask "crossover"
+cask "crossover"   # TRIAL: docs/app-trials.org
 cask "nvidia-geforce-now"
 cask "steam"
 cask "steamcmd"

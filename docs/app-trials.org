@@ -1,0 +1,32 @@
+#+title: App trials: installed, not yet decided
+
+Apps on trial: installed on purpose, but not yet decided as keep or drop (Lambert, 2026-12-27,
+mission work-mac-sync-audit). Without this list, an app tried once just stays installed and is
+never decided, and nobody remembers it was a trial.
+
+* Rules
+- A Brewfile line for an app on trial ends in =# TRIAL: docs/app-trials.org=, and the app has a row
+  below with verdict =trial= naming that machine class. =tests/test_app_trials.py= fails when the
+  Brewfiles and this table disagree.
+- A trial ends with one verdict: =keep-common=, =keep-personal=, =keep-work= or =drop=. Then: drop the
+  =# TRIAL= tag (or the Brewfile line, and =brew uninstall= it: a dropped line is not an uninstall, see
+  TODO.org "=bing-wallpaper= resurrected"), set the verdict, and move the row to Decided.
+- The Classes column holds where it is on trial now. Deciding includes which classes it belongs to
+  (personal and/or work); write that in Notes.
+- Requirements are what the evaluation must answer. =TBD= means no requirements yet: write them
+  before the app gets its evaluation mission.
+
+* On trial
+| App        | Kind |      Since | Classes                              | Competes with                     | Requirements                                                                   | Verdict | Notes                                                                                  |
+|------------+------+------------+--------------------------------------+-----------------------------------+--------------------------------------------------------------------------------+---------+----------------------------------------------------------------------------------------|
+| raycast    | cask | 2025-08-13 | laptop_personal_mac, laptop_work_mac | Alfred (launcher, workflows)      | Replace Alfred, be secondary to it, or go. Requirements written by its mission | trial   | Restored on personal 2026-12-27, not installed there yet. =raycast_osx= stowed on both |
+| crossover  | cask | 2025-10-26 | laptop_personal_mac, laptop_work_mac | GeForce NOW, Parallels (Windows)  | TBD                                                                            | trial   | Paid. Work Brewfile already said "trialing"                                            |
+| homerow    | cask | 2025-10-26 | laptop_personal_mac                  | Shortcat (keyboard clicking)      | TBD                                                                            | trial   | Lambert 2026-12-27: state unknown                                                      |
+| shortcat   | cask | 2025-10-26 | laptop_personal_mac                  | Homerow (keyboard clicking)       | TBD                                                                            | trial   | Lambert 2026-12-27: state unknown                                                      |
+| appcleaner | cask | 2025-08-13 | laptop_personal_mac                  | brew uninstall --zap              | TBD                                                                            | trial   | Lambert 2026-12-27: state unknown                                                      |
+| rex-app    | cask | 2026-12-08 | laptop_personal_mac                  | herdr, tmux, zellij (multiplexer) | TBD                                                                            | trial   | If kept for work too: =rex skill setup= becomes a post-install step                    |
+| thaw@beta  | cask | 2026-12-08 | laptop_personal_mac                  | Hidden Bar (retired)              | TBD; work Mac: does its menu bar need a manager (notch)?                       | trial   | Thaw 3 beta; move to "thaw" when 3.0 ships stable                                      |
+
+* Decided
+| App | Kind | Decided | Verdict | Notes |
+|-----+------+---------+---------+-------|

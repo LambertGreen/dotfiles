@@ -157,7 +157,7 @@ cask "anki"
 cask "bettercmdtab"         # window switcher on ⌘Tab (fuzzy /, per-window); replaced Contexts 2026-12
 cask "beyond-compare"
 cask "caffeine"
-cask "crossover"           # Run Windows apps/games via Wine + Rosetta (paid; trialing)
+cask "crossover"           # TRIAL: docs/app-trials.org. Run Windows apps/games via Wine + Rosetta (paid)
 cask "cursorcerer"
 cask "dbeaver-community"
 cask "finicky"
@@ -171,7 +171,7 @@ cask "mos"
 cask "openmtp"
 cask "pgadmin4"
 cask "postman"
-cask "raycast"
+cask "raycast"   # TRIAL: docs/app-trials.org (vs Alfred)
 cask "slack"
 cask "stats"
 cask "tableau-prep"        # Prep Builder: customer-channel build (replaces internal install)
