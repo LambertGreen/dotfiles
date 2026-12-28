@@ -31,6 +31,16 @@ lgreen_onetimesetup_macos_ssh_keychain() {
         # Skip if not a file
         [ -f "$key" ] || continue
 
+        # Already loaded in the agent: nothing to add (keeps a re-run from
+        # prompting for passphrases).
+        local fp
+        fp=$(ssh-keygen -lf "$key.pub" 2>/dev/null | awk '{ print $2 }')
+        if [ -n "$fp" ] && ssh-add -l 2>/dev/null | grep -qF "$fp"; then
+            _onetimesetup_log "  ✓ $(basename "$key") already in the agent"
+            added_count=$((added_count + 1))
+            continue
+        fi
+
         if _onetimesetup_is_dryrun; then
             _onetimesetup_log "  DRYRUN: Would add $key to macOS Keychain"
             added_count=$((added_count + 1))
@@ -55,6 +65,15 @@ lgreen_onetimesetup_macos_ssh_keychain() {
 
 lgreen_onetimesetup_macos_finder() {
     _onetimesetup_log "==> macOS Finder Configuration"
+
+    # Already set: skip, so a re-run doesn't restart Finder.
+    case "$(defaults read com.apple.finder AppleShowAllFiles 2>/dev/null)" in
+        1|TRUE|true|YES|yes)
+            _onetimesetup_log "  ✓ Already shows hidden files"
+            lgreen_onetimesetup_record_task "macos_finder"
+            return 0
+            ;;
+    esac
 
     if _onetimesetup_is_dryrun; then
         _onetimesetup_log "  DRYRUN: Would run: defaults write com.apple.finder AppleShowAllFiles TRUE"
@@ -396,6 +415,96 @@ lgreen_onetimesetup_macos_default_browser() {
     fi
 }
 
+# Apps that need one GUI first run: a Brewfile/mas line installs them but never
+# starts them, and some keep their setup where no script can write it (Irvue is
+# sandboxed). Until an app's probe passes it stays "pending" in the marker, and
+# `just onetimesetup` and `just git-sync` keep saying what to do. Only installed
+# apps are checked, so one list serves every Mac class. ONETIMESETUP_PLAN.md §6a.
+# Entry: name | .app bundle | probe function | what to do.
+_ONETIMESETUP_FIRSTRUN_APPS=(
+    "Irvue|Irvue.app|_onetimesetup_probe_irvue|never launched: open it from Alfred, it walks you through the source and Launch at login"
+    "Alfred 6|Alfred 6.app|_onetimesetup_probe_alfred_login|not a login item: Alfred 6 → General → tick Launch Alfred at login"
+)
+
+# Casks land in ~/Applications (HOMEBREW_CASK_OPTS), mas apps in /Applications.
+# ONETIMESETUP_APP_DIRS (colon-separated) overrides both, for the tests.
+_onetimesetup_app_installed() {
+    local d dirs
+    IFS=':' read -r -a dirs <<< "${ONETIMESETUP_APP_DIRS:-/Applications:$HOME/Applications}"
+    for d in "${dirs[@]}"; do
+        if [ -d "$d/$1" ]; then return 0; fi
+    done
+    return 1
+}
+
+# Login Items ("Open at Login" in System Settings), as "<name>\t<path>" lines;
+# the path is empty when the app is gone. A test points
+# ONETIMESETUP_LOGIN_ITEMS_FILE at a saved list. Live it asks System Events
+# (sfltool dumpbtm hung on a second call, 2026-12-27).
+_onetimesetup_login_items() {
+    if [ -n "${ONETIMESETUP_LOGIN_ITEMS_FILE:-}" ]; then
+        cat "$ONETIMESETUP_LOGIN_ITEMS_FILE"
+        return 0
+    fi
+    osascript -e 'set out to ""' \
+        -e 'tell application "System Events" to repeat with li in every login item' \
+        -e 'set p to path of li' -e 'if p is missing value then set p to ""' \
+        -e 'set out to out & (name of li) & tab & p & linefeed' \
+        -e 'end repeat' -e 'return out' 2>/dev/null
+}
+
+_onetimesetup_probe_irvue() {
+    # The app's own container (its Safari helper has a separate one).
+    [ -d "$HOME/Library/Containers/com.leonspok.osx.Irvue" ]
+}
+
+_onetimesetup_probe_alfred_login() {
+    printf '%s\n' "$_ONETIMESETUP_LOGIN_ITEMS" | grep -q '/Alfred 6\.app$'
+}
+
+lgreen_onetimesetup_macos_app_firstrun() {
+    _onetimesetup_log "==> macOS apps that need their first run"
+
+    local login_ok=1
+    if ! _ONETIMESETUP_LOGIN_ITEMS=$(_onetimesetup_login_items); then
+        login_ok=0
+        _onetimesetup_log "  ⚠ Can't read Login Items (System Events); login checks skipped"
+    fi
+    local entry name app probe how all_ok=1
+    for entry in "${_ONETIMESETUP_FIRSTRUN_APPS[@]}"; do
+        IFS='|' read -r name app probe how <<< "$entry"
+        if ! _onetimesetup_app_installed "$app"; then
+            continue
+        fi
+        if [ $login_ok -eq 0 ] && [ "$probe" = "_onetimesetup_probe_alfred_login" ]; then
+            all_ok=0
+            continue
+        fi
+        if "$probe"; then
+            _onetimesetup_log "  ✓ $name set up"
+        else
+            lgreen_onetimesetup_record_pending "$name" "$how"
+            all_ok=0
+        fi
+    done
+
+    # Login items left behind by an app that is gone (alfred@4 → alfred left
+    # "Alfred 4" pointing at the removed Alfred 4.app).
+    local item path
+    while IFS=$'\t' read -r item path; do
+        if [ -n "$item" ] && { [ -z "$path" ] || [ ! -e "$path" ]; }; then
+            lgreen_onetimesetup_record_pending "Login item $item" \
+                "its app is gone: System Settings → General → Login Items, remove it"
+            all_ok=0
+        fi
+    done <<< "$_ONETIMESETUP_LOGIN_ITEMS"
+
+    if [ $all_ok -eq 1 ]; then
+        _onetimesetup_log "  ✓ Nothing waiting on a first run"
+        lgreen_onetimesetup_record_task "macos_app_firstrun"
+    fi
+}
+
 lgreen_onetimesetup_macos_tcc_reset() {
     _onetimesetup_log "==> macOS TCC Database Reset (Accessibility)"
     _onetimesetup_log ""
@@ -432,7 +541,13 @@ lgreen_onetimesetup_run_platform() {
     lgreen_onetimesetup_macos_spotlight_hotkey
     lgreen_onetimesetup_macos_spotlight_menubar
     lgreen_onetimesetup_macos_default_browser
+    lgreen_onetimesetup_macos_app_firstrun
 
     # Note: TCC reset available as lgreen_onetimesetup_macos_tcc_reset
     # but not run automatically due to destructive nature
+}
+
+# Re-checks for pending items only (run_all calls this when no step changed).
+lgreen_onetimesetup_run_platform_checks() {
+    lgreen_onetimesetup_macos_app_firstrun
 }

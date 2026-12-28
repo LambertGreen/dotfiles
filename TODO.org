@@ -71,21 +71,25 @@ Each step: *do* / *check* (expected) / *rollback*. Tick as you go; note anything
 7. [ ] Onetimesetup. This Mac's =onetimesetup.done= predates these steps, so =run_all= skipped them:
    =macos_spotlight_hotkey= (⌃⌘Space; until it runs, Spotlight's old Hyper+Space collides with Hammerspoon's
    Hyper), =macos_spotlight_menubar=, =macos_screenshot=, =macos_capslock_control=, =emacs_treesit_grammars=,
-   =macos_default_browser=. Run each by name:
-   =bash -c 'source ~/.onetimesetup.sh && source ~/.onetimesetup_osx.sh && lgreen_onetimesetup_<task>'=
-   (or =just onetimesetup= once it re-runs on changed scripts).
-   - check: each prints ✓ or "Already set"; ⌘Space = Alfred, ⌃⌘Space = Spotlight; a screenshot lands on the
-     clipboard; Caps Lock acts as Control.
+   =macos_default_browser=, and the new =macos_app_firstrun=.
+   - do: =just onetimesetup=. Since 2026-12-27 it re-runs every step when a step script is newer than the
+     marker (=just git-sync= says so first); each step checks before it writes. One at a time, if wanted:
+     =bash -c 'source ~/.onetimesetup.sh && source ~/.onetimesetup_osx.sh && lgreen_onetimesetup_<task>'=.
+   - check: "↻ Steps changed …" then ✓ / "Already set" per step; ⌘Space = Alfred, ⌃⌘Space = Spotlight; a
+     screenshot lands on the clipboard; Caps Lock acts as Control. =git_remotes= no longer prompts when the
+     remote already uses a =github.com-*= alias. Pending first-run items (steps 9-10) are listed at the end.
    - rollback: each task's comment in =configs/onetimesetup_osx/dot-onetimesetup_osx.sh= names the keys it wrote.
 8. [ ] Hammerspoon: reload. check: hold Right Cmd + a leader key enters HyperMode; ⌃⌥⌘Space is the
    fallback leader; Right Cmd+Space opens the toggles picker.
 9. [ ] Alfred.
-   - Login item: System Settings → General → Login Items: remove a dead "Alfred 4" entry if listed; in
-     Alfred 6 → General tick "Launch Alfred at login" (ONETIMESETUP_PLAN.md §6a).
+   - Login item: =macos_app_firstrun= (step 7) flags both: remove a dead "Alfred 4" entry in System Settings →
+     General → Login Items; in Alfred 6 → General tick "Launch Alfred at login" (ONETIMESETUP_PLAN.md §6a).
+     check: =just onetimesetup= no longer lists them as pending.
    - Prefs: record how this Mac gets them: =readlink "$HOME/Library/Application Support/Alfred"= (stow?) or
      Alfred → Advanced → sync folder. =alfred-settings= is only in the personal =stow.txt=; if this Mac
      uses it too, say so here so the class list matches.
-10. [ ] Irvue first run (ONETIMESETUP_PLAN.md §6a): open it from Alfred, pick the source, Launch at login.
+10. [ ] Irvue first run (ONETIMESETUP_PLAN.md §6a; flagged by =macos_app_firstrun=): open it from Alfred,
+    pick the source, Launch at login. check: no longer pending.
     The 2026-12-13 run also left its mas upgrade (2026.3 → 2026.4) undone: =mas upgrade 1039633667=.
 11. [ ] WezTerm keychain A/B. Child: "WezTerm keychain A/B on the work Mac".
 12. [ ] Natural scrolling: if the old onetimesetup ran here, System Settings → Trackpad → Natural scrolling on

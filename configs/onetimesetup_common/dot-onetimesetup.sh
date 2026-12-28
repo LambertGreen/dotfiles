@@ -57,14 +57,91 @@ lgreen_onetimesetup_record_task() {
     echo "  - $task_name ($(date))" >> "$ONETIMESETUP_MARKER"
 }
 
+# =============================================================================
+# New-step detection and pending items (mission work-mac-sync-audit, 2026-12-27)
+# =============================================================================
+# The marker used to be all-or-nothing: once it existed, run_all did nothing,
+# so a step added later never ran on a Mac that was already set up (the work
+# Mac missed the Spotlight hotkey, screenshot, Caps Lock and treesit steps).
+# Now the marker's mtime is compared with the scripts that define the steps
+# (stowed links, so -nt reads the repo file): a newer script means new or
+# changed steps, and run_all runs them all again. Every step checks before it
+# writes, so a re-run only changes what is not already set.
+#
+# A step can also leave "pending" lines in the marker: something only the user
+# can do (an app that needs its first GUI launch). Pending lines keep the
+# reminder alive: run_all re-checks just those, and `just git-sync` says so.
+
+_onetimesetup_scripts() {
+    local f
+    for f in "$HOME/.onetimesetup.sh" "$HOME/.onetimesetup_osx.sh" \
+             "$HOME/.onetimesetup_linux.sh" "$HOME/.onetimesetup_wsl.sh"; do
+        if [ -e "$f" ]; then echo "$f"; fi
+    done
+}
+
+# Prints the step scripts newer than the marker, one per line. Exit 0 if any.
+lgreen_onetimesetup_changed_scripts() {
+    local f found=1
+    [ -f "$ONETIMESETUP_MARKER" ] || return 1
+    while IFS= read -r f; do
+        if [ "$f" -nt "$ONETIMESETUP_MARKER" ]; then
+            echo "$f"
+            found=0
+        fi
+    done < <(_onetimesetup_scripts)
+    return $found
+}
+
+# Prints the pending items ("<item>: <what to do>"), one per line. Exit 0 if any.
+lgreen_onetimesetup_pending() {
+    [ -f "$ONETIMESETUP_MARKER" ] || return 1
+    grep -q '^  - pending: ' "$ONETIMESETUP_MARKER" || return 1
+    sed -n 's/^  - pending: //p' "$ONETIMESETUP_MARKER"
+}
+
+lgreen_onetimesetup_record_pending() {
+    local item="$1" how="$2"
+    _onetimesetup_log "  ⏳ PENDING (yours): $item: $how"
+    if _onetimesetup_is_dryrun; then
+        return 0
+    fi
+    echo "  - pending: $item: $how" >> "$ONETIMESETUP_MARKER"
+}
+
+_onetimesetup_clear_pending() {
+    local tmp
+    tmp=$(mktemp) || return 1
+    grep -v '^  - pending: ' "$ONETIMESETUP_MARKER" > "$tmp" || true
+    mv "$tmp" "$ONETIMESETUP_MARKER"
+}
+
+# One short block for other commands (just git-sync) to print. Silent when
+# there is nothing to do.
+lgreen_onetimesetup_hint() {
+    if ! lgreen_onetimesetup_check_done; then
+        echo "ℹ onetimesetup has never run here: just onetimesetup"
+        return 0
+    fi
+    local pending
+    if lgreen_onetimesetup_changed_scripts >/dev/null; then
+        echo "ℹ onetimesetup has new or changed steps since its last run: just onetimesetup"
+    fi
+    if pending=$(lgreen_onetimesetup_pending); then
+        echo "ℹ onetimesetup is waiting on you (just onetimesetup re-checks):"
+        printf '%s\n' "$pending" | sed 's/^/    - /'
+    fi
+}
+
 lgreen_onetimesetup_status() {
     if lgreen_onetimesetup_check_done; then
         echo "✓ Onetime setup completed"
         echo ""
         echo "Details:"
-        cat "$ONETIMESETUP_MARKER" | sed 's/^/  /'
+        sed 's/^/  /' "$ONETIMESETUP_MARKER"
         echo ""
-        echo "To re-run: rm $ONETIMESETUP_MARKER && lgreen_onetimesetup_run_all"
+        lgreen_onetimesetup_hint
+        echo "To force a full re-run: rm $ONETIMESETUP_MARKER && lgreen_onetimesetup_run_all"
         return 0
     else
         echo "⚠ Onetime setup NOT complete"
@@ -285,6 +362,16 @@ lgreen_onetimesetup_git_remotes() {
     }
 
     _onetimesetup_log "  Current remote: $current_remote"
+
+    # Already on a host alias: nothing to ask (run_all re-runs on changed steps).
+    case "$current_remote" in
+        *@github.com-personal:*|*@github.com-work:*)
+            _onetimesetup_log "  ✓ Already uses a GitHub SSH host alias"
+            lgreen_onetimesetup_record_task "git_remotes"
+            return 0
+            ;;
+    esac
+
     _onetimesetup_log ""
     _onetimesetup_log "  Configure GitHub SSH host for this repo?"
     _onetimesetup_log "    1) Personal account (github.com-personal)"
@@ -387,13 +474,29 @@ lgreen_onetimesetup_run_all() {
     echo ""
 
     if lgreen_onetimesetup_check_done && ! _onetimesetup_is_dryrun; then
-        echo "⚠ Onetime setup already completed!"
+        local changed
+        changed=$(lgreen_onetimesetup_changed_scripts)
+        if [ -z "$changed" ]; then
+            if ! lgreen_onetimesetup_pending >/dev/null; then
+                echo "✓ Onetime setup is up to date (no step changed since $(date -r "$ONETIMESETUP_MARKER"))"
+                echo "  To force a full re-run: rm $ONETIMESETUP_MARKER && just onetimesetup"
+                return 0
+            fi
+            # Only pending items: re-check those, nothing else.
+            _onetimesetup_init_log
+            _onetimesetup_log "Re-checking pending items (no step changed)..."
+            _onetimesetup_clear_pending
+            if command -v lgreen_onetimesetup_run_platform_checks >/dev/null 2>&1; then
+                lgreen_onetimesetup_run_platform_checks
+            fi
+            echo ""
+            lgreen_onetimesetup_hint
+            return 0
+        fi
+        echo "↻ Steps changed since the last run ($(date -r "$ONETIMESETUP_MARKER")):"
+        printf '%s\n' "$changed" | sed 's/^/    /'
+        echo "  Re-running every step; each checks before it writes."
         echo ""
-        lgreen_onetimesetup_status
-        echo ""
-        echo "To re-run, delete marker file:"
-        echo "  rm $ONETIMESETUP_MARKER"
-        return 0
     fi
 
     _onetimesetup_init_log
@@ -433,6 +536,7 @@ lgreen_onetimesetup_run_all() {
         echo ""
         echo "Marker: $ONETIMESETUP_MARKER"
         echo "Log: $ONETIMESETUP_LOG"
+        lgreen_onetimesetup_hint
     fi
     echo ""
 }

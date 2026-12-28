@@ -343,6 +343,16 @@ if [ "$moved" -eq 1 ]; then
     done < <(dotfiles_submodules)
 fi
 
+# Onetimesetup: new or changed steps, or items waiting on the user (an app's
+# first run). The stowed script decides; silent when there is nothing to do.
+if [ -f "$HOME/.onetimesetup.sh" ]; then
+    ots_hint=$(bash -c 'source "$HOME/.onetimesetup.sh" && lgreen_onetimesetup_hint' 2>/dev/null || true)
+    if [ -n "$ots_hint" ]; then
+        echo ""
+        printf '%s\n' "$ots_hint" | sed 's/^/  /'
+    fi
+fi
+
 # --merge never pushes; say so when there is something to publish.
 if [ "$MERGE" -eq 1 ]; then
     unpushed=$(git rev-list --count '@{u}..HEAD' 2>/dev/null || echo 0)
