@@ -225,21 +225,31 @@ lgreen_onetimesetup_gpg_trust() {
     # Hardcoded personal GPG keys
     local keys="C1D12B816253EFFD 66C09F6FD3D4A735"
 
+    local trusted=0 missing=0 failed=0 fpr
     for key_id in $keys; do
-        if ! gpg --list-keys "$key_id" >/dev/null 2>&1; then
-            _onetimesetup_log "  ⚠ Key $key_id not found in keyring, skipping"
+        # --import-ownertrust wants the full 40-hex fingerprint, not a key id.
+        fpr=$(gpg --with-colons --fingerprint "$key_id" 2>/dev/null | awk -F: '$1=="fpr"{print $10; exit}')
+        if [ -z "$fpr" ]; then
+            _onetimesetup_log "  ⚠ Key $key_id not in this keyring, skipping"
+            missing=$((missing + 1))
             continue
         fi
 
-        if _onetimesetup_is_dryrun; then
+        if gpg --export-ownertrust 2>/dev/null | grep -q "^${fpr}:6:"; then
+            _onetimesetup_log "  ✓ $key_id already ultimately trusted"
+            trusted=$((trusted + 1))
+        elif _onetimesetup_is_dryrun; then
             _onetimesetup_log "  DRYRUN: Would set ultimate trust for key $key_id"
+        elif echo "${fpr}:6:" | gpg --import-ownertrust >/dev/null 2>&1; then
+            _onetimesetup_log "  ✓ $key_id set to ultimate trust"
+            trusted=$((trusted + 1))
         else
-            _onetimesetup_log "  Setting ultimate trust for key $key_id..."
-            echo "${key_id}:6:" | gpg --import-ownertrust 2>&1 | grep -v "already in trustdb" || true
+            _onetimesetup_log "  ✗ Could not set trust for $key_id"
+            failed=$((failed + 1))
         fi
     done
 
-    _onetimesetup_log "  ✓ GPG trust configured"
+    _onetimesetup_log "  GPG trust: $trusted trusted, $missing not in keyring, $failed failed"
     lgreen_onetimesetup_record_task "gpg_trust"
 }
 

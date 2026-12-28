@@ -200,3 +200,43 @@ def test_git_remotes_skips_prompt_on_alias(home, tmp_path):
         capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=30)
     assert 'Already uses a GitHub SSH host alias' in r.stdout
     assert 'Configure GitHub SSH host' not in r.stdout
+
+
+# gpg_trust (2026-12-28): the step fed the 16-hex key id to --import-ownertrust,
+# which wants the 40-hex fingerprint ("invalid fingerprint"), and then printed
+# "✓ GPG trust configured" anyway. The fake gpg knows only C1D12B816253EFFD.
+FAKE_FPR = 'A' * 24 + 'C1D12B816253EFFD'
+FAKE_GPG = f'''#!/bin/sh
+log="$(dirname "$0")/gpg.log"
+case "$*" in
+  *--fingerprint*C1D12B816253EFFD*) echo "pub:u:255:22:C1D12B816253EFFD:::::::"; echo "fpr:::::::::{FAKE_FPR}:"; exit 0;;
+  *--fingerprint*) exit 2;;
+  *--export-ownertrust*) [ -f "$(dirname "$0")/trusted" ] && echo "{FAKE_FPR}:6:"; exit 0;;
+  *--import-ownertrust*) cat >> "$log"; touch "$(dirname "$0")/trusted"; exit 0;;
+esac
+exit 2
+'''
+
+
+def _fake_gpg(home):
+    stub = _stub_bin(home)
+    (stub / 'gpg').write_text(FAKE_GPG)
+    return stub
+
+
+def test_gpg_trust_uses_full_fingerprint(home):
+    stub = _fake_gpg(home)
+    r = run(home, 'lgreen_onetimesetup_gpg_trust')
+    assert (stub / 'gpg.log').read_text().strip() == f'{FAKE_FPR}:6:'
+    assert 'C1D12B816253EFFD set to ultimate trust' in r.stdout
+    assert '66C09F6FD3D4A735 not in this keyring' in r.stdout
+    assert '1 trusted, 1 not in keyring, 0 failed' in r.stdout
+    assert 'invalid fingerprint' not in r.stdout + r.stderr
+
+
+def test_gpg_trust_skips_when_already_trusted(home):
+    stub = _fake_gpg(home)
+    (stub / 'trusted').touch()
+    r = run(home, 'lgreen_onetimesetup_gpg_trust')
+    assert 'C1D12B816253EFFD already ultimately trusted' in r.stdout
+    assert not (stub / 'gpg.log').exists()

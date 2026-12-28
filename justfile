@@ -201,17 +201,18 @@ onetimesetup:
         echo "   Run the setup flow: just git-sync-submodules → just stow"; \
         exit 1; \
     fi
-    @bash -c 'source ~/.onetimesetup.sh && \
+    @bash -c 'first_run=; [ -f "$HOME/.dotfiles/onetimesetup.done" ] || first_run=1; \
+        source ~/.onetimesetup.sh && \
         if [ "$(uname)" = "Darwin" ]; then \
             [ -f ~/.onetimesetup_osx.sh ] && source ~/.onetimesetup_osx.sh; \
         elif [ "$(uname)" = "Linux" ]; then \
             [ -f ~/.onetimesetup_linux.sh ] && source ~/.onetimesetup_linux.sh; \
             [ -f ~/.onetimesetup_wsl.sh ] && source ~/.onetimesetup_wsl.sh; \
         fi; \
-        lgreen_onetimesetup_run_all'
-    @echo ""
-    @echo "Next step:"
-    @echo "  just install"
+        lgreen_onetimesetup_run_all || exit $?; \
+        if [ -n "$first_run" ] && [ -f "$HOME/.dotfiles/onetimesetup.done" ]; then \
+            printf "\nNext step (new machine):\n  just install\n"; \
+        fi'
 
 # Apply macOS file associations from ~/.config/duti/defaults.duti (macOS-Only)
 [group('1-🚀-Setup')]
