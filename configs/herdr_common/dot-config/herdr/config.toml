@@ -4,7 +4,7 @@ onboarding = false
 
 [theme]
 # Using catppuccin to match tmux theme
-# Manual theme switching via ~/.config/herdr/toggle-theme.sh
+# Manual theme switching via ~/.config/herdr/scripts/toggle-theme.sh
 name = "catppuccin"
 
 # Auto-switch disabled - use manual toggle to match Wezterm theme
