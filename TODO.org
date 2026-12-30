@@ -20,7 +20,7 @@
 #             ai/retros/dotfiles-maintenance/.
 
 * TODOs
-** Open [0/24]
+** Open [0/25]
 
 *** TODO Work Mac sync: one session on =laptop_work_mac=                 :cleanup:
 **** Context
@@ -126,8 +126,10 @@ One session on =laptop_work_mac=, after =just git-sync=:
 1. Brewfile: =tap "LambertGreen/emacsmacport-exp"= and =brew "LambertGreen/emacsmacport-exp/emacs-mac-exp@31"=
    (same args as the personal Brewfile), dropping the pkryger lines.
 2. Back up the current keg as greenbook did (=~/.dotfiles/backups/emacs-mac-exp/HEAD-<sha>-<stamp>=), then
-   =brew untap pkryger/emacsmacport-exp= and build from the fork (the recovery recipe in "=emacs-mac-exp@31=
-   breaks when a dependency's dylib bumps" shows the env vars). Same formula name, so Alfred's
+   =brew uninstall --force pkryger/emacsmacport-exp/emacs-mac-exp@31=, *then*
+   =brew untap pkryger/emacsmacport-exp=, and only then build from the fork: with both taps present the
+   build compiles and then fails with "Formulae found in multiple taps" (seen 2026-12-29).
+   (The recovery recipe in "=emacs-mac-exp@31= breaks when a dependency's dylib bumps" shows the env vars). Same formula name, so Alfred's
    =/opt/homebrew/opt/emacs-mac-exp@31/Emacs.app= entries need no change.
 3. Check: =emacs --version=, =just doctor-check-health=, title-bar buttons on a trackpad press if on macOS 27.
 - Optional, any machine: offer the fork's change upstream as a PR to pkryger.
@@ -536,6 +538,12 @@ Test in a separate =emacs -Q= with a bright backdrop frame (the mission's probe 
 **** Work Mac
 Its build may differ (pkryger tap until it moves to the fork). After =just git-sync=, check that =M-x lgreen/transparency= gives
 background-only transparency. If it fades the text too, that build ignores =alpha-background=: use the fork.
+
+*** TODO Neovim starts with nvim-treesitter errors                         :bug:
+Seen 2026-12-29 (mission dotfiles-steady-state), older than it: =lazy-lock.json= pins =nvim-treesitter= to its =main=
+rewrite, which dropped =nvim-treesitter.configs= and =get_parser_configs=, while =nvim-treesitter-textobjects=
+(=master=), =plugins/treesitter.lua= and =tree-sitter-just= still call them. Move all to =main='s API, or pin
+=nvim-treesitter= to =master=. Check: =nvim --headless +q= prints nothing.
 
 *** TODO pdf-tools =epdfinfo= not built on greenbook                    :cleanup:
 Mission pdf-default-app (2026-12-23): =init-utils.el= wires =pdf-tools= (=:magic "%PDF"=), but
