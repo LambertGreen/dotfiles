@@ -586,11 +586,15 @@ doctor-check-taps:
     echo "  Brewfile: $BREWFILE"
     echo ""
 
+    # Tap names are case-insensitive and `brew tap` prints them lowercased, so every
+    # list is lowercased before comparing (Brewfile: LambertGreen/emacsmacport-exp).
+    lower() { tr '[:upper:]' '[:lower:]'; }
+
     # Get declared taps from Brewfile (excluding homebrew/core and homebrew/cask)
-    declared_taps=$(grep '^tap ' "$BREWFILE" | sed 's/tap "//;s/".*//' | grep -v '^homebrew/' | sort)
+    declared_taps=$(grep '^tap ' "$BREWFILE" | sed 's/tap "//;s/".*//' | lower | grep -v '^homebrew/' | sort)
 
     # Get installed taps (excluding homebrew/core and homebrew/cask)
-    installed_taps=$(brew tap 2>/dev/null | grep -v '^homebrew/' | sort)
+    installed_taps=$(brew tap 2>/dev/null | lower | grep -v '^homebrew/' | sort)
 
     # Get untrusted taps (brew 6.0+: third-party taps not in trust.json)
     trust_file="$HOME/.homebrew/trust.json"
@@ -598,7 +602,7 @@ doctor-check-taps:
         trust_file="${XDG_CONFIG_HOME:-$HOME/.config}/homebrew/trust.json"
     fi
     if [ -f "$trust_file" ]; then
-        trusted=$(python3 -c "import json; d=json.load(open('$trust_file')); print('\n'.join(d.get('trustedtaps', [])))" 2>/dev/null | sort)
+        trusted=$(python3 -c "import json; d=json.load(open('$trust_file')); print('\n'.join(d.get('trustedtaps', [])))" 2>/dev/null | lower | sort)
     else
         trusted=""
     fi
