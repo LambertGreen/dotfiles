@@ -180,6 +180,12 @@ def test_pending_onetimesetup_step_is_drift(machine):
     assert machine.line('onetimesetup')[0] == 'WARN'
 
 
+def test_pending_first_run_items_are_named_without_the_heading(machine):
+    machine.hint('ℹ onetimesetup is waiting on you (just onetimesetup re-checks):\n    - Alfred 6: not a login item\n')
+    assert machine.check() == 1
+    assert machine.line('onetimesetup') == ('WARN', 'Alfred 6: not a login item')
+
+
 def test_missing_mcp_server_is_drift_by_name_only(machine):
     (machine.home / '.claude.json.template').write_text(
         json.dumps({'mcpServers': {'gus': {'token': 'tmpl-secret'}, 'web': {}}}))

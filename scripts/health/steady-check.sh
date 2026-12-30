@@ -115,7 +115,7 @@ area_onetimesetup() {
     # shellcheck disable=SC2016
     out=$(limited bash -c 'source "$HOME/.onetimesetup.sh" && lgreen_onetimesetup_hint' 2>&1); rc=$?
     if [ -n "$out" ]; then
-        result WARN "$(printf '%s\n' "$out" | sed -E 's/^(ℹ| )+(- )?//' | commas)" "just onetimesetup"
+        result WARN "$(printf '%s\n' "$out" | sed -E '/:$/d; s/^(ℹ| )+(- )?//' | commas)" "do what it names, then just onetimesetup"
     elif [ "$rc" -ne 0 ]; then
         result '????' "the onetimesetup hint failed"
     else
