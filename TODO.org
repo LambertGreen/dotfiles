@@ -102,7 +102,9 @@ Each step: *do* / *check* (expected) / *rollback*. Tick as you go; note anything
     outside herdr; =sf --version=; Slack restart; XQuartz logout.
 15. [ ] App trials (=docs/app-trials.org=): raycast and crossover are on trial on this class too. Note in
     their Notes column whether each is installed and used here; no verdict needed in this session.
-16. [ ] Close: tick this list, move the finished children to Completed, write the retro (Machine: the work Mac).
+16. [ ] Steady state: =just steady-check= exits 0 (all OK or N/A). It names what is left and the fix; paste its
+    output in the retro.
+17. [ ] Close: tick this list, move the finished children to Completed, write the retro (Machine: the work Mac).
     The 2026-12-25 mission (=dotfiles-maintenance-work-2026-12-25=) has no retro in ai_council: add a line if
     one should exist.
 

@@ -652,6 +652,12 @@ doctor-check-taps:
 doctor-fix-taps:
     @bash -c '. "$HOME/.dotfiles.env" && bash scripts/package-management/brew/trust-declared-taps.sh "machine-classes/$DOTFILES_MACHINE_CLASS/brew/Brewfile"'
 
+# Is this machine in its declared steady state? Report-only: one OK/WARN/FAIL line per area, with the fix. Exit 0 steady, 1 drift, 2 can't tell
+[group('5-👩‍⚕️-Doctor')]
+[no-exit-message]
+steady-check:
+    @bash scripts/health/steady-check.sh
+
 # Report packages installed on this machine but declared in no Brewfile
 [group('5-👩‍⚕️-Doctor')]
 doctor-check-undeclared:
