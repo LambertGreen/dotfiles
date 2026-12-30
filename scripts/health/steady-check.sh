@@ -246,6 +246,9 @@ area_emacs() {
     out=$(recipe doctor-check-emacs-version); rc=$?
     if [ "$rc" -eq 0 ] && [[ "$out" == *"✅"* ]]; then
         result OK "packages match the installed version"
+    elif [[ "$out" == *"empty build"* ]]; then
+        result WARN "empty package builds: $(printf '%s\n' "$out" | awk '/empty build/ { on = 1; next } /💡/ { on = 0 } on' | sed 's/^ *//' | commas)" \
+            "just doctor-check-emacs-version (says how)"
     elif [[ "$out" == *"packages not rebuilt"* ]]; then
         result WARN "Emacs changed version, packages not rebuilt" "just doctor-check-emacs-version (says how)"
     else

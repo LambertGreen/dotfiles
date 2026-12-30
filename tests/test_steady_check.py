@@ -139,6 +139,8 @@ DRIFT = [
     ('fsmonitor', 'doctor-check-fsmonitor', '  ⚠ core.fsmonitor is set globally\n', 0, 'set globally'),
     ('emacs', 'doctor-check-emacs-version',
      '⚠️  WARNING: Emacs version changed but packages not rebuilt!\n', 1, 'packages not rebuilt'),
+    ('emacs', 'doctor-check-emacs-version',
+     '⚠️  Emacs packages with an empty build:\n    cmake-mode\n    magit\n💡 Start Emacs\n', 1, 'cmake-mode, magit'),
     ('accounts', 'accounts', '  MISSING  personal   gh:someone\n  missing=1 ok=9\n', 1, 'gh:someone'),
 ]
 
