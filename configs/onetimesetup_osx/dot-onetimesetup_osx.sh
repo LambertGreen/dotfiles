@@ -93,6 +93,45 @@ lgreen_onetimesetup_macos_finder() {
 # Keep Mos's own "hide status bar icon" off (com.caldis.Mos hideStatusItem false):
 # Thaw (Brewfile) hides it instead, so it stays reachable from the Thaw Bar.
 
+# Trackpad tap to click: OFF. That is the macOS default, so on a stock Mac this
+# step writes nothing. It is here because Lambert tried it on (2026-12) and
+# liked it, but accidental taps kept clicking, so he turned it back off. This
+# records that trial, so it isn't re-enabled after the downside is forgotten, and
+# resets any Mac where it got switched on. Keys are the ones System Settings ->
+# Trackpad -> Point & Click -> "Tap to click" holds (all 0 on greenbook after
+# switching it off, macOS 27.2.1): Clicking in the built-in and Bluetooth
+# trackpad domains, plus per-host -g com.apple.mouse.tapBehavior (1 = on).
+# A reset applies from the next login.
+_onetimesetup_tap_to_click_on() {
+    [ "$(defaults read com.apple.AppleMultitouchTrackpad Clicking 2>/dev/null)" = "1" ] ||
+        [ "$(defaults read com.apple.driver.AppleBluetoothMultitouch.trackpad Clicking 2>/dev/null)" = "1" ] ||
+        [ "$(defaults -currentHost read -g com.apple.mouse.tapBehavior 2>/dev/null)" = "1" ]
+}
+
+lgreen_onetimesetup_macos_tap_to_click_off() {
+    _onetimesetup_log "==> macOS trackpad tap to click -> off"
+
+    if ! _onetimesetup_tap_to_click_on; then
+        _onetimesetup_log "  ✓ Already off (Clicking and tapBehavior are 0 or unset)"
+        lgreen_onetimesetup_record_task "macos_tap_to_click_off"
+        return 0
+    fi
+
+    if _onetimesetup_is_dryrun; then
+        _onetimesetup_log "  DRYRUN: Would set Clicking = false (AppleMultitouchTrackpad, AppleBluetoothMultitouch.trackpad)"
+        _onetimesetup_log "  DRYRUN: Would set -currentHost -g com.apple.mouse.tapBehavior = 0"
+        lgreen_onetimesetup_record_task "macos_tap_to_click_off"
+        return 0
+    fi
+
+    defaults write com.apple.AppleMultitouchTrackpad Clicking -bool false
+    defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad Clicking -bool false
+    defaults -currentHost write -g com.apple.mouse.tapBehavior -int 0
+    _onetimesetup_log "  ✓ Tap to click off; applies from the next login"
+
+    lgreen_onetimesetup_record_task "macos_tap_to_click_off"
+}
+
 lgreen_onetimesetup_macos_minimap_font() {
     _onetimesetup_log "==> Installing Minimap Font"
 
@@ -534,6 +573,7 @@ lgreen_onetimesetup_run_platform() {
 
     lgreen_onetimesetup_macos_ssh_keychain
     lgreen_onetimesetup_macos_finder
+    lgreen_onetimesetup_macos_tap_to_click_off
     lgreen_onetimesetup_macos_terminal
     lgreen_onetimesetup_macos_minimap_font
     lgreen_onetimesetup_macos_screenshot

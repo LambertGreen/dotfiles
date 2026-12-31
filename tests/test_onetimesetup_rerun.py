@@ -240,3 +240,67 @@ def test_gpg_trust_skips_when_already_trusted(home):
     r = run(home, 'lgreen_onetimesetup_gpg_trust')
     assert 'C1D12B816253EFFD already ultimately trusted' in r.stdout
     assert not (stub / 'gpg.log').exists()
+
+
+# ── tap_to_click_off (2026-12-31): reset only where it was switched on ───────
+# A fake `defaults` keeps each value in a file, so the real prefs are never
+# touched; every write is logged.
+FAKE_DEFAULTS = '''#!/bin/sh
+d="$(dirname "$0")/defaults.d"; mkdir -p "$d"
+[ "$1" = "-currentHost" ] && shift
+verb=$1 domain=$2 key=$3
+f="$d/$domain.$key"
+case "$verb" in
+  read) [ -f "$f" ] && cat "$f" && exit 0; exit 1;;
+  write) echo "$domain $key $4 $5" >> "$(dirname "$0")/defaults.log"
+         case "$5" in false|0) echo 0 > "$f";; *) echo 1 > "$f";; esac; exit 0;;
+esac
+exit 1
+'''
+TAP_KEYS = ('com.apple.AppleMultitouchTrackpad.Clicking',
+            'com.apple.driver.AppleBluetoothMultitouch.trackpad.Clicking',
+            '-g.com.apple.mouse.tapBehavior')
+
+
+def _fake_defaults(home, values):
+    stub = _stub_bin(home)
+    (stub / 'defaults').write_text(FAKE_DEFAULTS)
+    (stub / 'defaults').chmod(0o755)
+    (stub / 'defaults.d').mkdir(exist_ok=True)
+    for key, value in values.items():
+        (stub / 'defaults.d' / key).write_text(f'{value}\n')
+    return stub
+
+
+@pytest.fixture
+def osx_home(home):
+    shutil.copy(OSX, home / '.onetimesetup_osx.sh')
+    return home
+
+
+@pytest.mark.parametrize('values', [{}, dict.fromkeys(TAP_KEYS, 0)], ids=['unset', 'off'])
+def test_tap_to_click_off_writes_nothing_when_already_off(osx_home, values):
+    stub = _fake_defaults(osx_home, values)
+    r = run(osx_home, 'lgreen_onetimesetup_macos_tap_to_click_off')
+    assert 'Already off' in r.stdout
+    assert not (stub / 'defaults.log').exists()
+    assert 'macos_tap_to_click_off' in marker(osx_home).read_text()
+
+
+def test_tap_to_click_off_resets_when_on(osx_home):
+    stub = _fake_defaults(osx_home, {TAP_KEYS[0]: 1, TAP_KEYS[2]: 1})
+    r = run(osx_home, 'lgreen_onetimesetup_macos_tap_to_click_off')
+    assert 'Tap to click off' in r.stdout
+    assert len((stub / 'defaults.log').read_text().splitlines()) == 3
+    for key in TAP_KEYS:
+        assert (stub / 'defaults.d' / key).read_text().strip() == '0'
+    again = run(osx_home, 'lgreen_onetimesetup_macos_tap_to_click_off')
+    assert 'Already off' in again.stdout
+
+
+def test_tap_to_click_off_dryrun_writes_nothing(osx_home):
+    stub = _fake_defaults(osx_home, {TAP_KEYS[1]: 1})
+    r = run(osx_home, 'lgreen_onetimesetup_macos_tap_to_click_off',
+            {'LGREEN_ONETIMESETUP_DRYRUN': '1'})
+    assert 'DRYRUN: Would set Clicking = false' in r.stdout
+    assert not (stub / 'defaults.log').exists()
