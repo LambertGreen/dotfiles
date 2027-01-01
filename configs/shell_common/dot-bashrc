@@ -42,13 +42,17 @@ fi
 # overriding NODE_EXTRA_CA_CERTS.
 # Guards sit OUTSIDE the installer markers: the installers rewrite only the
 # lines between them, so an inner guard gets wiped on every reinstall.
+# aisuite has also been seen deleting its block and re-appending it below
+# the guard, leaving an empty if/fi; the ":" line keeps that parseable.
 if [ -d "$HOME/.devbar" ]; then
+:  # no-op: keeps this guard parseable if the installer moves its block out
 # devbar-managed-start
 export NODE_EXTRA_CA_CERTS="$HOME/.devbar/certs/corporate-ca-bundle.pem"
 # devbar-managed-end
 fi
 
 if [ -d "$HOME/.aisuite" ]; then
+:  # no-op: keeps this guard parseable if the installer moves its block out
 # >>> aisuite >>>
 export NODE_USE_SYSTEM_CA="1"
 export UV_NATIVE_TLS="true"

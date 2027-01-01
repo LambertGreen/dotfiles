@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 # Emacs Version Change Doctor
 # Detects Emacs version changes and suggests elpaca cleanup
 #
@@ -29,10 +30,24 @@ doctor_emacs_version_change() {
         return 0
     fi
 
+    # A build that failed or was cut off leaves an empty package directory (2026-12-29:
+    # a recompile stopped at 126 of 218 packages, and the eln-cache check below passed).
+    if [[ -d "$elpaca_dir/builds" ]]; then
+        local empty_builds
+        empty_builds=$(find "$elpaca_dir/builds" -mindepth 1 -maxdepth 1 -type d -empty -exec basename {} \; | sort)
+        if [[ -n "$empty_builds" ]]; then
+            echo "⚠️  Emacs packages with an empty build:"
+            # shellcheck disable=SC2086  # one line per word, by design
+            printf '    %s\n' $empty_builds
+            echo "💡 Start Emacs and run M-x elpaca-rebuild for each"
+            return 1
+        fi
+    fi
+
     # Get eln-cache versions
     if [[ -d "$eln_cache_dir" ]]; then
         local eln_versions
-        eln_versions=$(ls -1 "$eln_cache_dir" 2>/dev/null | grep -E '^[0-9]+\.[0-9]+' || true)
+        eln_versions=$(find "$eln_cache_dir" -mindepth 1 -maxdepth 1 -name '[0-9]*.[0-9]*' -exec basename {} \; | sort)
 
         # Check if current version has eln-cache
         local current_eln_exists=false
@@ -50,7 +65,8 @@ doctor_emacs_version_change() {
         if [[ -n "$old_versions" && "$current_eln_exists" == "true" ]]; then
             echo ""
             echo "⚠️  Found eln-cache for multiple Emacs versions:"
-            echo "$eln_versions" | sed 's/^/    /'
+            # shellcheck disable=SC2086  # one line per word, by design
+            printf '    %s\n' $eln_versions
             echo ""
             echo "💡 Old eln-cache directories can be safely deleted:"
             echo "    rm -rf ~/.emacs.d/eln-cache/<old-version>"
@@ -63,7 +79,8 @@ doctor_emacs_version_change() {
             echo ""
             echo "Current version: $current_version"
             echo "Existing eln-cache versions:"
-            echo "$eln_versions" | sed 's/^/    /'
+            # shellcheck disable=SC2086  # one line per word, by design
+            printf '    %s\n' $eln_versions
             echo ""
             echo "🔧 RECOMMENDED ACTION: Rebuild elpaca for new Emacs version"
             echo ""

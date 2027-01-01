@@ -72,3 +72,4 @@ Building a formal self-improving system applicable across work, games, and life.
 - Code and config suggestions should be text-based and editable
 - When analyzing, prefer SQL/org-babel approaches over GUI tools
 - I'm building systems for compounding returns, not one-off solutions
+- Use scaffolding to build a repo's capabilities, but never check it in: event-, machine- or mission-specific docs and fields stay in mission work. Always work toward a clean, simple and beautiful final state.
