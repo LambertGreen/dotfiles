@@ -8,7 +8,7 @@
     }
   ],
   "hideFromScreenSharing" : true,
-  "homeRowLetterHints" : false,
+  "homeRowLetterHints" : true,
   "layoutMode" : "list",
   "nextScopedShortcutID" : 0,
   "panelScalePercent" : 80,
@@ -16,5 +16,5 @@
 
   ],
   "stayOpenOnRelease" : true,
-  "vimNavigationEnabled" : true
+  "vimNavigationEnabled" : false
 }
