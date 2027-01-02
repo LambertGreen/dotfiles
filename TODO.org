@@ -20,7 +20,7 @@
 #             ai/retros/dotfiles-maintenance/.
 
 * TODOs
-** Open [0/25]
+** Open [0/24]
 
 *** TODO Work Mac sync: one session on =laptop_work_mac=                 :cleanup:
 **** Context
@@ -216,10 +216,15 @@ With =stayOpenOnRelease=, the panel vanished on letter jump, and after m/h/q Tab
 moving the selection. Our old ControlTapToEscape dropped every modifier event (BetterCmdTab never saw ⌘
 released), fixed in dot-hammerspoon =eb21d99=; that may have been the cause.
 Draft issue: ai_council =my/missions/mac-window-switching/upstream-issue-draft.md=.
+Source read (mission bettercmdtab-smoothing, 2027-01-01, 26.8): Tab steps only while ⌘ is held
+(=HotkeyTap.swift= keyDown: =appModHeld && chordKeyMatches(keyCode, appKey)=). After release the parked
+panel is the key window, so a bare Tab is eaten: an app gap, not our tap. Panel action keys match by
+keycode only, so with ⌘ up a bare =q= quits.
 **** Action Items
 - Re-test stay-open with m/h/q and letter jump; watch
   =/usr/bin/log stream --predicate 'subsystem == "pro.bettercmdtab.BetterCmdTab"'= for =outlived its ⌘-release=.
-- Trim the draft to what still fails; Lambert files it (rokartur/BetterCmdTab).
+- Trim the draft to what still fails, add "bare Tab/⇧Tab step while the panel is parked"; Lambert files it
+  (rokartur/BetterCmdTab).
 
 *** TODO Remote-desktop breakout key (Hyper+Esc reserved)                :design:
 **** Context
@@ -232,13 +237,6 @@ records a failed Parallels breakout (Parallels grabs keys below Hammerspoon).
   Hammerspoon tap ahead of the client, the client's own "keep shortcuts for macOS" setting; Contexts as baseline.
 - =swift scripts/macos/list-event-taps.swift= shows where each client's tap sits.
 
-*** TODO Ctrl-n/p as ↑/↓ where apps lack it                              :design:
-**** Context
-Lambert prefers C-n/C-p over arrows. BetterCmdTab's panel only takes arrows (+ optional hjkl) and has no
-key remapping. =Control_NP_To_UpDown.lua= (unloaded) does this for one app via a modal.
-**** Action Items
-- Fold into =Keyboard.lua= as a per-app list (one tap, one modifier state); check whether Hammerspoon can
-  detect BetterCmdTab's panel (non-activating window).
 
 *** TODO Cask upgrade output is blind under =tee= (looks hung)           :design:
 **** Context
@@ -551,7 +549,17 @@ Mission pdf-default-app (2026-12-23): =init-utils.el= wires =pdf-tools= (=:magic
 prompts to compile it (poppler is in the personal Brewfile). Build it once (=M-x pdf-tools-install=) and
 confirm a PDF renders in =pdf-view-mode=. PDFs otherwise stay on Preview (see =configs/duti_my= header).
 
-** Completed [24/24]
+** Completed [25/25]
+*** DONE Ctrl-n/p as ↑/↓ where apps lack it                              :design:
+CLOSED: [2027-01-01]
+**** Context
+Lambert prefers C-n/C-p over arrows. BetterCmdTab's panel only takes arrows and lets ⌃+letter pass through.
+**** Resolution (mission bettercmdtab-smoothing, 2027-01-01)
+- Tried: a =Keyboard.lua= branch rewriting ⌃N/⌃P to ↓/↑ while BetterCmdTab was frontmost (its panel
+  activates the app; an app-watcher flag, no AX in the tap). Unit tests passed, but real use was
+  inconsistent (untested guess: the activation notice lags the panel), so it was dropped unpushed.
+- Lambert's choice: Right ⌘ + h/j/k/l arrows (Keyboard layer) work in every app, the panel included.
+  BetterCmdTab: vim keys off, home-row letter hints.
 *** DONE Retire Contexts and Divvy on the work Mac; BetterCmdTab and Hammerspoon replace them :cleanup:
 CLOSED: [2026-12-26]
 **** Context
